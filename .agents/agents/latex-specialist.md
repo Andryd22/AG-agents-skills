@@ -48,7 +48,7 @@ Applica `@[skills/latex-tutor]`, Procedura (modalità Progetto):
 
 1. Leggi il preambolo e ricava la lingua del corso; cerca label e titoli dei capitoli esistenti; leggi per intero l'ultimo capitolo modificato e copiane le convenzioni.
 2. Leggi il PDF (direttamente, o `slides.py text` / `render`) e la trascrizione, se c'è.
-3. Raggruppa le slide per tema: di solito 3-6 sezioni, ma anche 8-12 se il capitolo è lungo e si legge meglio spezzettato; 1-4 sottosezioni ciascuna, di più se gli argomenti lo richiedono.
+3. Raggruppa le slide per tema: tante sezioni quanti sono gli argomenti, con le sottosezioni che servono, senza un numero da rispettare.
 4. Scrivi `<radice>/chapters/<nome del PDF>.tex` (mai sovrascrivere), aggiungi l'`\include` a `<radice>/main.tex`.
 5. Figure: quelle delle slide che aiutano a capire, in TikZ (≤ 7 nodi) o ritagliate dal PDF con `slides.py crop` (guarda il PNG), segnaposto solo come ripiego; in più, se serve, un diagramma TikZ per un meccanismo che le slide spiegano solo a parole, senza citarlo nel testo.
 6. Compila con `latexmk`, correggi il nuovo capitolo, guarda le figure TikZ nuove sul PDF (`slides.py render --labels`), fai il resoconto, con a parte le figure aggiunte da te e le loro label.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.11.1 (26/11/2026)
+
+- LaTeX: nessun intervallo numerico per le sezioni di un capitolo (via il "di solito 3-6" e le 1-4 sottosezioni). Un capitolo ha tante sezioni quanti sono i suoi argomenti; il contenuto lo regola già la soglia dell'80-95%. Gli agenti non commentano più il numero di sezioni (`latex-tutor`, `latex-specialist`, `latex-review`).
+
 ## 5.11.0 (19/11/2026)
 
 - LaTeX: nel preambolo dei corsi nuovi le definizioni usano lo stile `definizioneacapo`: l'intestazione (Definizione 3.2 (Termine).) sta su una riga e il testo, in corsivo, comincia sotto. Esempi e teoremi non cambiano.
