@@ -45,7 +45,7 @@ metadata:
 | **SEO / Web Vitals** | "seo", "meta", "core web vitals", "sitemap" | `frontend-specialist` | ✅ SÌ |
 | **AI / LLM** | "LLM", "RAG", "prompt", "embedding", "agente AI" | `ai-ml-engineer` | ✅ SÌ |
 | **ML / data mining** | "scikit-learn", "classificazione", "clustering", "pandas", "regole di associazione", "cross-validation" | `ai-ml-engineer` (con la skill `classic-ml`) | ✅ SÌ |
-| **Esperienza scroll** | "scrollytelling", "scroll 3D", "fly-through", "WebGL" | `scroll-experience-architect` | ✅ SÌ |
+| **Esperienza scroll** | "scrollytelling", "scroll 3D", "fly-through", "WebGL", "parallasse", "landing allo scroll" | `scroll-experience-architect` | ✅ SÌ |
 | **LaTeX / università** | "latex", "appunti", "dalle slide al capitolo", "tesi", "paper", "tikz" | `latex-specialist` | ✅ SÌ |
 | **Documentazione** | "README", "documentazione delle API", "changelog" | `documentation-writer` | ❌ SOLO SE RICHIESTO |
 | **Analisi del codice** | "analizza il repo", "spiega il codice", "mappa la struttura" | `explorer-agent` | ✅ SÌ |

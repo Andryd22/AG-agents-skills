@@ -64,7 +64,7 @@ Un'interruzione forzata può lasciare `.agents.install.lock`: prima di rimuoverl
 | Componente | Quantità | Descrizione |
 | --- | --- | --- |
 | **Agenti** | 12 | Custom agent di Antigravity (frontend, backend, AI/ML, LaTeX, scroll 3D, ecc.) |
-| **Skill** | 32 | Moduli di conoscenza e slash command (`/kit-plan`, `/debug`, `/test`, ...) |
+| **Skill** | 33 | Moduli di conoscenza e slash command (`/kit-plan`, `/debug`, `/test`, ...) |
 | **Regole** | 2 | `GEMINI.md` (sempre attiva) e `caveman-rules.md` |
 
 La mappa completa di agenti, skill e script è in [`.agents/ARCHITECTURE.md`](.agents/ARCHITECTURE.md).
@@ -121,7 +121,8 @@ I comandi del kit sono già skill e si richiamano con `/nome`.
 | `/caveman` | Attiva la modalità di risposta per risparmiare token |
 | `/scroll-film` | Costruisce siti animati cinematici a scorrimento continuo (scrollytelling) |
 | `/latex` | Appunti LaTeX: prepara un corso, scrive un capitolo da un PDF (con figure ritagliate o disegnate in TikZ e compilazione), aggiunge figure a un capitolo già scritto, revisiona il progetto |
-| `/scroll-experience` | Esperienze scroll immersive unificate: 3D (three-js) + cinematico (scroll-film) + video (scroll-world) |
+| `/scroll-experience` | Esperienze scroll immersive unificate: 3D (three-js) + cinematico (scroll-film) + video (scroll-world) + build Scrolltide (scroll-studio) |
+| `/scroll-studio` | Landing page e hero con un momento allo scroll, partendo dal sorgente di una build Scrolltide già pubblicata e controllati con screenshot ai checkpoint |
 | `/classic-ml` | Data mining e machine learning classico con pandas e scikit-learn |
 
 Esempio:

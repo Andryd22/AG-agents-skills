@@ -168,7 +168,7 @@ L'utente deve sempre vedere quale agente e quali skill sono al lavoro. Ogni risp
 
 - **Principali**: `orchestrator`, `backend-specialist` (API/DB/sicurezza/deploy), `frontend-specialist` (UI/UX/prestazioni/SEO), `debugger`
 - **Skill chiave**: `clean-code`, `intelligent-routing`, `brainstorm`, `kit-plan`, `frontend-design`
-- **Comandi**: `/brainstorm`, `/kit-plan`, `/orchestrate`, `/debug`, `/test`, `/status`, `/caveman`, `/ui-ux-pro-max`, `/latex`, `/scroll-film`, `/scroll-experience`, `/classic-ml`
+- **Comandi**: `/brainstorm`, `/kit-plan`, `/orchestrate`, `/debug`, `/test`, `/status`, `/caveman`, `/ui-ux-pro-max`, `/latex`, `/scroll-film`, `/scroll-experience`, `/scroll-studio`, `/classic-ml`
 
 ### Script principali
 

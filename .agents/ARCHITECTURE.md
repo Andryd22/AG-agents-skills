@@ -9,7 +9,7 @@
 L'Antigravity Kit è un sistema modulare fatto di:
 
 - **12 agenti specialisti**: custom agent di Antigravity, eseguiti come subagent
-- **32 skill**: conoscenze di dominio e slash command (`/kit-plan`, `/debug`, `/test`, ...)
+- **33 skill**: conoscenze di dominio e slash command (`/kit-plan`, `/debug`, `/test`, ...)
 - **2 regole**: `GEMINI.md` (sempre attiva) e `caveman-rules.md`
 
 Antigravity ha deprecato i workflow e li ritira il 1° novembre 2026: ogni vecchio workflow del kit ora è una skill con lo stesso slash command.
@@ -22,7 +22,7 @@ Antigravity ha deprecato i workflow e li ritira il 1° novembre 2026: ogni vecch
 .agents/
 ├── ARCHITECTURE.md          # Questo file
 ├── agents/                  # 12 agenti specialisti (custom agent)
-├── skills/                  # 32 skill (anche slash command)
+├── skills/                  # 33 skill (anche slash command)
 ├── rules/                   # GEMINI.md (sempre attiva), caveman-rules.md
 ├── scripts/                 # 3 comandi e un modulo comune
 ├── .markdownlint.jsonc      # Regole markdownlint per i file .md del kit
@@ -41,14 +41,14 @@ Custom agent di Antigravity (`.agents/agents/<nome>.md`): il frontmatter fissa g
 | --- | --- | --- |
 | `orchestrator` | Coordinamento di più agenti | clean-code, parallel-agents, brainstorm, architecture, powershell-windows |
 | `explorer-agent` | Analisi del codice | clean-code, architecture, brainstorm, debug |
-| `frontend-specialist` | UI/UX web, prestazioni, SEO | clean-code, nextjs-react-expert, web-design-guidelines, tailwind-patterns, frontend-design, scroll-film |
+| `frontend-specialist` | UI/UX web, prestazioni, SEO | clean-code, nextjs-react-expert, web-design-guidelines, tailwind-patterns, frontend-design, scroll-film, scroll-studio |
 | `backend-specialist` | API, database, revisione di sicurezza, deploy | clean-code, nodejs-best-practices, python-patterns, api-patterns, database-design, powershell-windows, rust-pro |
 | `api-designer` | Contratti API, OpenAPI | clean-code, api-patterns, nodejs-best-practices |
 | `test-engineer` | Strategie di test, TDD | clean-code, test, webapp-testing |
 | `qa-automation-engineer` | Test E2E, job di test in CI | clean-code, webapp-testing, test, web-design-guidelines |
 | `debugger` | Analisi della causa radice | clean-code, debug |
 | `ai-ml-engineer` | LLM, RAG, prompt; ML classico e data mining | clean-code, prompt-engineering, classic-ml, api-patterns |
-| `scroll-experience-architect` | Esperienze scroll 3D, cinematiche, video | three-js, scroll-film, scroll-world |
+| `scroll-experience-architect` | Esperienze scroll 3D, cinematiche, video | three-js, scroll-film, scroll-world, scroll-studio |
 | `latex-specialist` | LaTeX accademico, appunti, paper | clean-code, latex-tutor, latex-review |
 | `documentation-writer` | Documentazione (solo su richiesta) | clean-code |
 
@@ -56,7 +56,7 @@ Non c'è un agente dedicato a sicurezza, prestazioni, SEO, database o DevOps: re
 
 ---
 
-## ⌨️ Comandi (11)
+## ⌨️ Comandi (12)
 
 Skill scritte per essere chiamate per nome. Antigravity le carica anche da solo quando la richiesta corrisponde alla loro descrizione.
 
@@ -72,15 +72,16 @@ Skill scritte per essere chiamate per nome. Antigravity le carica anche da solo 
 | `/ui-ux-pro-max` | Design con il database di stili cercabile |
 | `/latex` | Appunti LaTeX: prepara il corso, capitolo da un PDF, figure in un capitolo, revisione |
 | `/scroll-film` | Siti animati a scorrimento (scroll film) |
-| `/scroll-experience` | Unisce three-js, scroll-film e scroll-world |
+| `/scroll-experience` | Unisce three-js, scroll-film, scroll-world e scroll-studio |
+| `/scroll-studio` | Landing page e hero allo scroll partendo da una build Scrolltide, con screenshot ai checkpoint |
 
 Funziona anche `/classic-ml`: è una skill di conoscenza (sotto) con un nome da comando.
 
 ---
 
-## 🧩 Skill (32)
+## 🧩 Skill (33)
 
-Gli 11 comandi qui sopra più 21 moduli di conoscenza, che gli agenti leggono quando il loro corpo li nomina o che Antigravity sceglie dalla descrizione.
+I 12 comandi qui sopra più 21 moduli di conoscenza, che gli agenti leggono quando il loro corpo li nomina o che Antigravity sceglie dalla descrizione.
 
 ### Base
 
@@ -207,6 +208,7 @@ Gli script di audit saltano `node_modules/`, le cartelle di build, `.agents/` e 
 | `ui-ux-pro-max` | `search.py`, `core.py`, `design_system.py` | Cercano nel database di design in `data/` |
 | `scroll-film` | `assemble.sh`, `chain-step.sh` | Montaggio della catena di video (bash, ffmpeg ≥ 5.1) |
 | `scroll-film` | `verify.js` | Screenshot e test di jank (puppeteer-core) |
+| `scroll-studio` | `scrollshot.mjs` | Screenshot ai checkpoint dello scroll su desktop e telefono e report di QA (Playwright) |
 
 In `scroll-world/references/` ci sono anche `knockout.py` (rimozione dello sfondo) e `scrub-engine.js` (il motore di scrub).
 
@@ -217,9 +219,9 @@ In `scroll-world/references/` ci sono anche `knockout.py` (rimozione dello sfond
 | Voce | Valore |
 | --- | --- |
 | **Agenti** | 12 |
-| **Skill** | 32 (11 comandi) |
+| **Skill** | 33 (12 comandi) |
 | **Regole** | 2 |
-| **Script** | 3 comandi master + 1 modulo comune + 16 nelle skill |
+| **Script** | 3 comandi master + 1 modulo comune + 17 nelle skill |
 
 I numeri li controlla `.github/scripts/validate_kit.py` nella CI.
 
@@ -238,5 +240,5 @@ I numeri li controlla `.github/scripts/validate_kit.py` nella CI.
 | Piano | nessuno | kit-plan, brainstorm |
 | AI / LLM | `ai-ml-engineer` | prompt-engineering |
 | ML / dati | `ai-ml-engineer` | classic-ml |
-| Scroll / 3D | `scroll-experience-architect` | three-js, scroll-film, scroll-world |
+| Scroll / 3D | `scroll-experience-architect` | three-js, scroll-film, scroll-world, scroll-studio |
 | LaTeX | `latex-specialist` | latex-tutor, latex-review |

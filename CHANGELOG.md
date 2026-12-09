@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.12.0 (09/12/2026)
+
+- Nuova skill `/scroll-studio`, tradotta e adattata da `scrolltide/ai-studio-skill` (MIT, licenza in `LICENSE.txt` della skill). Costruisce landing page, hero e sezioni con un momento guidato dallo scroll partendo dal sorgente completo di una build Scrolltide già pubblicata: la fa girare così com'è, la rende dell'utente nello stile della casa di Scrolltide e la controlla in più punti dello scroll. Ha otto pattern con il codice (motore dello scroll, film a fotogrammi, scena a livelli, percorso disegnato, rullo orizzontale, tipografia, rivelazioni, hero con video) e scrive prompt con il sorgente completo per altri builder. La usano `scroll-experience-architect`, `frontend-specialist` e `/scroll-experience`.
+- Le nove build della libreria Scrolltide non sono nel kit, perché la loro licenza ne vieta la ridistribuzione: la skill scarica quella scelta da un commit fissato del repository di Scrolltide nella cartella `.scroll-studio/` del progetto, da tenere fuori da git. Tolte le righe promozionali e il percorso con il server MCP a pagamento.
+- `scroll-studio/scripts/scrollshot.mjs` (Node e Playwright) fotografa la pagina ai checkpoint dello scroll su desktop e telefono, segnala scene ferme, scroll orizzontale, font non caricati e media in hotlink e scrive un `report.json`.
+
 ## 5.11.1 (26/11/2026)
 
 - LaTeX: nessun intervallo numerico per le sezioni di un capitolo (via il "di solito 3-6" e le 1-4 sottosezioni). Un capitolo ha tante sezioni quanti sono i suoi argomenti; il contenuto lo regola già la soglia dell'80-95%. Gli agenti non commentano più il numero di sezioni (`latex-tutor`, `latex-specialist`, `latex-review`).
