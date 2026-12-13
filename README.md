@@ -64,7 +64,7 @@ Un'interruzione forzata può lasciare `.agents.install.lock`: prima di rimuoverl
 | Componente | Quantità | Descrizione |
 | --- | --- | --- |
 | **Agenti** | 12 | Custom agent di Antigravity (frontend, backend, AI/ML, LaTeX, scroll 3D, ecc.) |
-| **Skill** | 33 | Moduli di conoscenza e slash command (`/kit-plan`, `/debug`, `/test`, ...) |
+| **Skill** | 34 | Moduli di conoscenza e slash command (`/kit-plan`, `/debug`, `/test`, ...) |
 | **Regole** | 2 | `GEMINI.md` (sempre attiva) e `caveman-rules.md` |
 
 La mappa completa di agenti, skill e script è in [`.agents/ARCHITECTURE.md`](.agents/ARCHITECTURE.md).

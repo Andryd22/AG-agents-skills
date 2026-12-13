@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.13.0 (13/12/2026)
+
+- Nuova skill `scrapling`, tradotta e adattata dalla skill ufficiale di Scrapling (`D4Vinci/Scrapling`, versione 0.5.3, licenza BSD-3 in `LICENSE.txt` della skill). Guida lo scraping e il crawling di siti in Python: CLI `scrapling extract` con `--ai-targeted` contro la prompt injection, fetcher HTTP e browser stealth, sessioni su browser remoti, Shadow DOM, spider con pausa e ripresa, parsing adattivo e regole su robots.txt, ritardi e dati personali. La usano `backend-specialist` e `ai-ml-engineer`; nel routing c'è la nuova voce "Scraping".
+- SKILL.md ed esempi sono in italiano; i 18 file di `references/` restano gli originali in inglese, copiati identici, così una nuova versione di Scrapling si porta nel kit ricopiandoli. Per lo stesso motivo `.markdownlint-cli2.jsonc` li esclude da markdownlint.
+- Tolto l'invito a fare donazioni della skill originale.
+
 ## 5.12.0 (09/12/2026)
 
 - Nuova skill `/scroll-studio`, tradotta e adattata da `scrolltide/ai-studio-skill` (MIT, licenza in `LICENSE.txt` della skill). Costruisce landing page, hero e sezioni con un momento guidato dallo scroll partendo dal sorgente completo di una build Scrolltide già pubblicata: la fa girare così com'è, la rende dell'utente nello stile della casa di Scrolltide e la controlla in più punti dello scroll. Ha otto pattern con il codice (motore dello scroll, film a fotogrammi, scena a livelli, percorso disegnato, rullo orizzontale, tipografia, rivelazioni, hero con video) e scrive prompt con il sorgente completo per altri builder. La usano `scroll-experience-architect`, `frontend-specialist` e `/scroll-experience`.

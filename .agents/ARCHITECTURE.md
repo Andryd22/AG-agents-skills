@@ -9,7 +9,7 @@
 L'Antigravity Kit è un sistema modulare fatto di:
 
 - **12 agenti specialisti**: custom agent di Antigravity, eseguiti come subagent
-- **33 skill**: conoscenze di dominio e slash command (`/kit-plan`, `/debug`, `/test`, ...)
+- **34 skill**: conoscenze di dominio e slash command (`/kit-plan`, `/debug`, `/test`, ...)
 - **2 regole**: `GEMINI.md` (sempre attiva) e `caveman-rules.md`
 
 Antigravity ha deprecato i workflow e li ritira il 1° novembre 2026: ogni vecchio workflow del kit ora è una skill con lo stesso slash command.
@@ -22,7 +22,7 @@ Antigravity ha deprecato i workflow e li ritira il 1° novembre 2026: ogni vecch
 .agents/
 ├── ARCHITECTURE.md          # Questo file
 ├── agents/                  # 12 agenti specialisti (custom agent)
-├── skills/                  # 33 skill (anche slash command)
+├── skills/                  # 34 skill (anche slash command)
 ├── rules/                   # GEMINI.md (sempre attiva), caveman-rules.md
 ├── scripts/                 # 3 comandi e un modulo comune
 ├── .markdownlint.jsonc      # Regole markdownlint per i file .md del kit
@@ -42,12 +42,12 @@ Custom agent di Antigravity (`.agents/agents/<nome>.md`): il frontmatter fissa g
 | `orchestrator` | Coordinamento di più agenti | clean-code, parallel-agents, brainstorm, architecture, powershell-windows |
 | `explorer-agent` | Analisi del codice | clean-code, architecture, brainstorm, debug |
 | `frontend-specialist` | UI/UX web, prestazioni, SEO | clean-code, nextjs-react-expert, web-design-guidelines, tailwind-patterns, frontend-design, scroll-film, scroll-studio |
-| `backend-specialist` | API, database, revisione di sicurezza, deploy | clean-code, nodejs-best-practices, python-patterns, api-patterns, database-design, powershell-windows, rust-pro |
+| `backend-specialist` | API, database, revisione di sicurezza, deploy | clean-code, nodejs-best-practices, python-patterns, api-patterns, database-design, powershell-windows, rust-pro, scrapling |
 | `api-designer` | Contratti API, OpenAPI | clean-code, api-patterns, nodejs-best-practices |
 | `test-engineer` | Strategie di test, TDD | clean-code, test, webapp-testing |
 | `qa-automation-engineer` | Test E2E, job di test in CI | clean-code, webapp-testing, test, web-design-guidelines |
 | `debugger` | Analisi della causa radice | clean-code, debug |
-| `ai-ml-engineer` | LLM, RAG, prompt; ML classico e data mining | clean-code, prompt-engineering, classic-ml, api-patterns |
+| `ai-ml-engineer` | LLM, RAG, prompt; ML classico e data mining | clean-code, prompt-engineering, classic-ml, api-patterns, scrapling |
 | `scroll-experience-architect` | Esperienze scroll 3D, cinematiche, video | three-js, scroll-film, scroll-world, scroll-studio |
 | `latex-specialist` | LaTeX accademico, appunti, paper | clean-code, latex-tutor, latex-review |
 | `documentation-writer` | Documentazione (solo su richiesta) | clean-code |
@@ -79,9 +79,9 @@ Funziona anche `/classic-ml`: è una skill di conoscenza (sotto) con un nome da 
 
 ---
 
-## 🧩 Skill (33)
+## 🧩 Skill (34)
 
-I 12 comandi qui sopra più 21 moduli di conoscenza, che gli agenti leggono quando il loro corpo li nomina o che Antigravity sceglie dalla descrizione.
+I 12 comandi qui sopra più 22 moduli di conoscenza, che gli agenti leggono quando il loro corpo li nomina o che Antigravity sceglie dalla descrizione.
 
 ### Base
 
@@ -114,6 +114,7 @@ I 12 comandi qui sopra più 21 moduli di conoscenza, che gli agenti leggono quan
 | `api-patterns` | REST, GraphQL, tRPC |
 | `nodejs-best-practices` | Node.js: async, moduli |
 | `python-patterns` | Standard Python, FastAPI |
+| `scrapling` | Scraping e crawling di siti con Scrapling (Python), anche con protezioni anti-bot |
 | `rust-pro` | Rust moderno asincrono, sistemi |
 | `database-design` | Schema, indici, ORM |
 | `powershell-windows` | Trappole di PowerShell su Windows |
@@ -219,7 +220,7 @@ In `scroll-world/references/` ci sono anche `knockout.py` (rimozione dello sfond
 | Voce | Valore |
 | --- | --- |
 | **Agenti** | 12 |
-| **Skill** | 33 (12 comandi) |
+| **Skill** | 34 (12 comandi) |
 | **Regole** | 2 |
 | **Script** | 3 comandi master + 1 modulo comune + 17 nelle skill |
 
@@ -234,6 +235,7 @@ I numeri li controlla `.github/scripts/validate_kit.py` nella CI.
 | App web | `frontend-specialist` | nextjs-react-expert, frontend-design |
 | API | `backend-specialist` | api-patterns, nodejs-best-practices |
 | Database | `backend-specialist` | database-design |
+| Scraping | `backend-specialist` | scrapling |
 | Test | `test-engineer` | test, webapp-testing |
 | E2E | `qa-automation-engineer` | webapp-testing |
 | Debug | `debugger` | debug |

@@ -36,6 +36,7 @@ metadata:
 | **Design di API** | "design delle API", "OpenAPI", "contratto", "versioning" | `api-designer` | ✅ SÌ |
 | **Endpoint** | "endpoint", "rotta", "POST", "GET" | `backend-specialist` + `test-engineer` | ✅ SÌ |
 | **Database** | "schema", "migrazione", "query", "tabella" | `backend-specialist` | ✅ SÌ |
+| **Scraping** | "scraping", "crawler", "spider", "estrai dati da un sito" | `backend-specialist` (con la skill `scrapling`) | ✅ SÌ |
 | **Bug** | "errore", "bug", "non funziona", "rotto" | `debugger` + `explorer-agent` + `test-engineer` | ✅ SÌ |
 | **Test unitari e di integrazione** | "test", "copertura", "unit", "tdd" | `test-engineer` | ✅ SÌ |
 | **E2E / QA** | "e2e", "playwright", "cypress", "regressione" | `qa-automation-engineer` | ✅ SÌ |

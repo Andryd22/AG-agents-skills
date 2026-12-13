@@ -1,0 +1,5 @@
+// Opzioni di markdownlint-cli2: le regole restano in .markdownlint.jsonc.
+{
+  // Riferimenti di Scrapling copiati identici dall'originale: si aggiornano ricopiandoli, quindi non si correggono per il lint.
+  "ignores": [".agents/skills/scrapling/references/**"]
+}
