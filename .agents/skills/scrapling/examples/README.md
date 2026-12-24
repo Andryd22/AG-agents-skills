@@ -9,7 +9,7 @@ Il sito di prova ha **100 citazioni su 10 pagine**. Ogni esempio segue la pagina
 Controlla che Scrapling sia installato:
 
 ```bash
-pip install "scrapling[all]>=0.5.3"
+pip install "scrapling[all]>=0.5.4"
 scrapling install
 ```
 

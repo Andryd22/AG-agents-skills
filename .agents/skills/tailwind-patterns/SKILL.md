@@ -1,6 +1,6 @@
 ---
 name: tailwind-patterns
-description: Principi di Tailwind CSS v4. Configurazione nel CSS, container query, schemi moderni, architettura dei design token.
+description: Principi di Tailwind CSS v4 - configurazione nel CSS con @theme, container query, dark mode, design token. Usala quando scrivi o rivedi stili con Tailwind, configuri il tema o migri dalla v3.
 ---
 
 # Schemi di Tailwind CSS (v4)
@@ -39,21 +39,21 @@ description: Principi di Tailwind CSS v4. Configurazione nel CSS, container quer
 ```css
 @theme {
   /* Colori: usa nomi semantici */
-  --color-primary: oklch(0.7 0.15 250);
+  --color-primary: oklch(0.55 0.13 155);   /* esempio: metti il colore del brand */
   --color-surface: oklch(0.98 0 0);
   --color-surface-dark: oklch(0.15 0 0);
 
-  /* Scala degli spazi */
-  --spacing-xs: 0.25rem;
-  --spacing-sm: 0.5rem;
-  --spacing-md: 1rem;
-  --spacing-lg: 2rem;
+  /* Spazi: p-4, gap-6, w-10 ecc. sono multipli di questa unità */
+  --spacing: 0.25rem;
+  --spacing-section: 6rem;                 /* nome proprio: py-section */
 
   /* Tipografia */
-  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-sans: 'Instrument Sans', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
 }
 ```
+
+> ⚠️ Non chiamare i token degli spazi `--spacing-xs`, `-sm`, `-md`, `-lg`, `-xl`: quei nomi vincono sulle larghezze dei contenitori e, per esempio, `max-w-md` passa da 28rem al valore del tuo spazio. Usa nomi propri (`section`, `gutter`).
 
 ### Estendere o sostituire
 
@@ -152,10 +152,10 @@ Nella v4 la dark mode non si configura più in `tailwind.config.js` (`darkMode: 
 | Schema | Classi |
 | --- | --- |
 | Responsive con auto-fit | `grid grid-cols-[repeat(auto-fit,minmax(250px,1fr))]` |
-| Asimmetrico (Bento) | `grid grid-cols-3 grid-rows-2` con span |
+| Asimmetrico | `grid grid-cols-3 grid-rows-2` con span |
 | Layout con barra laterale | `grid grid-cols-[auto_1fr]` |
 
-> **Nota:** meglio i layout asimmetrici/Bento delle griglie simmetriche a 3 colonne.
+> **Nota:** la griglia segue il contenuto. Le preferenze di stile (bento, colonne uguali, colori) sono in `frontend-design`.
 
 ---
 
@@ -185,9 +185,9 @@ Nella v4 la dark mode non si configura più in `tailwind.config.js` (`darkMode: 
 
 | Tipo | Consigliati |
 | --- | --- |
-| Sans | `'Inter', 'SF Pro', system-ui, sans-serif` |
+| Sans | Il font del brand, poi `system-ui, sans-serif` |
 | Mono | `'JetBrains Mono', 'Fira Code', monospace` |
-| Titoli | `'Outfit', 'Poppins', sans-serif` |
+| Titoli | Scelto con `frontend-design/typography-system.md`, con un fallback di metriche simili |
 
 ### Scala tipografica
 
@@ -216,8 +216,8 @@ Nella v4 la dark mode non si configura più in `tailwind.config.js` (`darkMode: 
 
 | Schema | Classi |
 | --- | --- |
-| Tutte le proprietà | `transition-all duration-200` |
-| Una proprietà | `transition-colors duration-150` |
+| Colori | `transition-colors duration-150` |
+| Movimento | `transition-transform duration-200` |
 | Con easing | `ease-out` o `ease-in-out` |
 | Effetto hover | `hover:scale-105 transition-transform` |
 

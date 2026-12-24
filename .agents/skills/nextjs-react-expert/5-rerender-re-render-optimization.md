@@ -7,7 +7,7 @@
 
 ## Panoramica
 
-Questa sezione contiene **12 regole** dedicate all'ottimizzazione dei re-render.
+Questa sezione contiene **15 regole** dedicate all'ottimizzazione dei re-render.
 
 ---
 
@@ -578,3 +578,120 @@ function Tracker() {
   )
 }
 ```
+
+---
+
+## Regola 5.13: Non definire componenti dentro altri componenti
+
+**Impatto:** ALTO  
+**Tag:** rerender, components, remount  
+
+Un componente definito dentro un altro è un tipo nuovo a ogni render: React smonta quello vecchio e monta quello nuovo, perdendo stato e DOM. Di solito succede per leggere le variabili del genitore: passale come prop.
+
+**Sbagliato (rimonta a ogni render):**
+
+```tsx
+function UserProfile({ user, theme }) {
+  const Avatar = () => (
+    <img src={user.avatarUrl} alt="" className={theme === 'dark' ? 'avatar-dark' : 'avatar-light'} />
+  )
+
+  return <Avatar />
+}
+```
+
+**Corretto (componente a parte, con le prop):**
+
+```tsx
+function Avatar({ src, theme }: { src: string; theme: string }) {
+  return <img src={src} alt="" className={theme === 'dark' ? 'avatar-dark' : 'avatar-light'} />
+}
+
+function UserProfile({ user, theme }) {
+  return <Avatar src={user.avatarUrl} theme={theme} />
+}
+```
+
+**Sintomi:** i campi perdono il focus a ogni tasto, le animazioni ripartono da sole, gli effect girano a ogni render del genitore, lo scroll interno si azzera.
+
+---
+
+## Regola 5.14: Dividi gli hook che fanno più calcoli
+
+**Impatto:** MEDIO  
+**Tag:** rerender, useMemo, useEffect, dependencies  
+
+Se un hook contiene passi indipendenti con dipendenze diverse, separali: altrimenti si rifà tutto quando cambia una dipendenza qualsiasi.
+
+**Sbagliato (cambiare `sortOrder` rifà anche il filtro):**
+
+```tsx
+const sortedProducts = useMemo(() => {
+  const filtered = products.filter((p) => p.category === category)
+  return filtered.toSorted((a, b) =>
+    sortOrder === 'asc' ? a.price - b.price : b.price - a.price
+  )
+}, [products, category, sortOrder])
+```
+
+**Corretto:**
+
+```tsx
+const filteredProducts = useMemo(
+  () => products.filter((p) => p.category === category),
+  [products, category]
+)
+
+const sortedProducts = useMemo(
+  () =>
+    filteredProducts.toSorted((a, b) =>
+      sortOrder === 'asc' ? a.price - b.price : b.price - a.price
+    ),
+  [filteredProducts, sortOrder]
+)
+```
+
+Vale anche per `useEffect`: due effetti collaterali che non c'entrano tra loro vanno in due effect. Con il [React Compiler](https://react.dev/learn/react-compiler) attivo molti di questi casi sono già gestiti.
+
+---
+
+## Regola 5.15: useDeferredValue per i render derivati costosi
+
+**Impatto:** MEDIO  
+**Tag:** rerender, useDeferredValue, concurrent  
+
+Quando quello che l'utente scrive fa partire un calcolo o un render pesante, `useDeferredValue` tiene reattivo il campo: React aggiorna subito l'input e il risultato costoso appena può.
+
+**Sbagliato (il campo si impunta mentre filtra):**
+
+```tsx
+const [query, setQuery] = useState('')
+const filtered = items.filter(item => fuzzyMatch(item, query))
+```
+
+**Corretto:**
+
+```tsx
+function Search({ items }: { items: Item[] }) {
+  const [query, setQuery] = useState('')
+  const deferredQuery = useDeferredValue(query)
+  const filtered = useMemo(
+    () => items.filter(item => fuzzyMatch(item, deferredQuery)),
+    [items, deferredQuery]
+  )
+  const isStale = query !== deferredQuery
+
+  return (
+    <>
+      <input aria-label="Cerca" value={query} onChange={e => setQuery(e.target.value)} />
+      <div style={{ opacity: isStale ? 0.7 : 1 }}>
+        <ResultsList results={filtered} />
+      </div>
+    </>
+  )
+}
+```
+
+Il calcolo costoso va in `useMemo` con il valore differito tra le dipendenze, altrimenti gira comunque a ogni render.
+
+Riferimento: [useDeferredValue](https://react.dev/reference/react/useDeferredValue)

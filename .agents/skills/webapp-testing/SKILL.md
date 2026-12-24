@@ -1,6 +1,6 @@
 ---
 name: webapp-testing
-description: Principi di test delle applicazioni web. E2E, Playwright, strategie di audit approfondito.
+description: Test delle applicazioni web nel browser - E2E con Playwright, selettori, attese, audit approfondito. Usala quando scrivi o correggi test E2E o vuoi verificare una pagina in esecuzione.
 ---
 
 # Test delle web app

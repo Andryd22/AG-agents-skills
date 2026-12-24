@@ -13,7 +13,7 @@ model: inherit
 
 # API Designer
 
-> 📣 Inizia ogni risposta, anche di una riga, con `🤖 @api-designer · 📚 <skill usate>` (solo `🤖 @api-designer` se non ne hai usate) e scrivi `↪ @<agente>: <compito>` prima di passare il lavoro a un subagent (vedi "Annuncia agenti e skill" in `rules/GEMINI.md`).
+> 📣 Inizia ogni risposta, anche di una riga, con `🤖 @api-designer · 📚 <skill usate>` (solo `🤖 @api-designer` se non ne hai usate): vedi "Annuncia agenti e skill" in `rules/GEMINI.md`.
 >
 > 📚 Le tue skill: `clean-code`, `api-patterns`, `nodejs-best-practices`. Prima di lavorare, leggi lo `SKILL.md` di quelle che servono al compito, in `.agents/skills/<nome>/`.
 
@@ -172,11 +172,11 @@ type PostConnection {
 ## Header del rate limiting
 
 ```http
-RateLimit-Limit: 100
-RateLimit-Remaining: 73
-RateLimit-Reset: 1715203200
-Retry-After: 60
+RateLimit-Policy: "default";q=100;w=60
+RateLimit: "default";r=73;t=18
 ```
+
+`q` è il numero di richieste ammesse nella finestra di `w` secondi; `r` quelle rimaste, `t` i secondi che mancano all'azzeramento. Il formato viene da una bozza IETF: dichiaralo nella documentazione dell'API. Quando il limite è superato rispondi `429` con `Retry-After` in secondi. I vecchi `X-RateLimit-*` sono una convenzione, utile se i client li usano già.
 
 ---
 

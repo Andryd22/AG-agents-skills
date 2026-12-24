@@ -80,7 +80,7 @@ Agenti: agenti dei domini coinvolti → test-engineer
 
 1. Individua i domini coinvolti (backend? frontend? entrambi?)
 2. Chiama gli agenti di quei domini
-3. test-engineer verifica le modifiche
+3. test-engineer, se i test esistenti non bastano
 4. Sintesi delle raccomandazioni
 ```
 
@@ -139,7 +139,7 @@ Quando tutti gli agenti hanno finito, fai la sintesi:
 2. **Ordine logico** - scoperta → analisi → implementazione → test
 3. **Condividi il contesto** - passa agli agenti successivi i risultati che servono
 4. **Una sola sintesi** - un report unico, non output separati
-5. **Verifica le modifiche** - con modifiche al codice includi sempre test-engineer
+5. **Verifica le modifiche** - esegui sempre i test; coinvolgi test-engineer quando serve ampliarli
 
 ---
 

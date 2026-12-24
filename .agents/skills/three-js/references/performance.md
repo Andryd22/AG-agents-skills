@@ -22,7 +22,7 @@ Console: `renderer.info.render` dopo ogni cambio di scena — guarda `calls`, `t
 2. **Fill rate** → abbassa il limite del pixel ratio, riduci il canvas sugli schermi piccoli, evita il post-processing a tutto schermo di `EffectComposer` su mobile.
 3. **Texture** → KTX2/Basis compresse, mipmap attive, niente anisotropia su mobile.
 4. **Costo delle ombre** → stringi il frustum di `shadow.camera`, mappa a 512 sulle GPU deboli, oppure disattivale.
-5. **JS nel percorso dello scroll** → metti in cache i valori di avanzamento; nessuna lettura del layout in onUpdate; sposta il lavoro dalle callback di `scrub` a un rAF limitato, quando costa poco.
+5. **JS nel percorso dello scroll** → metti in cache i valori di avanzamento; nessuna lettura del layout in onUpdate; il lavoro che non serve a ogni frame va fuori dalle callback di `scrub`.
 
 ## Esempio di instancing
 

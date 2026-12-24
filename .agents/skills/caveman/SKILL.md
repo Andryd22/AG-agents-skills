@@ -13,7 +13,6 @@ description: Risposte asciutte, che risparmiano token, in tre intensità (lite, 
 
 ### 1. `lite` (compressione moderata)
 
-- **Obiettivo**: ~40% di token in meno.
 - **Regole**:
   - Togli i riempitivi di conversazione ("Penso che...", "Come puoi vedere...").
   - Tieni gli articoli quando aiutano a leggere.
@@ -21,7 +20,6 @@ description: Risposte asciutte, che risparmiano token, in tre intensità (lite, 
 
 ### 2. `full` (compressione alta, predefinita)
 
-- **Obiettivo**: ~65% di token in meno.
 - **Regole**:
   - **Via gli articoli** dove la frase resta chiara ("il file", "la funzione" → "file", "funzione").
   - **Parole chiave**: priorità a verbi e nomi.
@@ -30,7 +28,6 @@ description: Risposte asciutte, che risparmiano token, in tre intensità (lite, 
 
 ### 3. `ultra` (compressione massima)
 
-- **Obiettivo**: ~80% di token in meno.
 - **Regole**:
   - **Stile telegrafico**: solo parole chiave.
   - **Niente congiunzioni**: togli "e", "ma", "quindi" se il filo logico è evidente.

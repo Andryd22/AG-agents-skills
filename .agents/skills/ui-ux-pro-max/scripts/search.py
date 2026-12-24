@@ -19,7 +19,7 @@ Salvataggio su file (pattern Master + Overrides):
 
 import argparse
 from core import CSV_CONFIG, AVAILABLE_STACKS, MAX_RESULTS, search, search_stack
-from design_system import generate_design_system, persist_design_system
+from design_system import generate_design_system
 
 
 def format_output(result):
@@ -29,10 +29,10 @@ def format_output(result):
 
     output = []
     if result.get("stack"):
-        output.append(f"## UI Pro Max: linee guida dello stack")
+        output.append("## UI Pro Max: linee guida dello stack")
         output.append(f"**Stack:** {result['stack']} | **Query:** {result['query']}")
     else:
-        output.append(f"## UI Pro Max: risultati della ricerca")
+        output.append("## UI Pro Max: risultati della ricerca")
         output.append(f"**Dominio:** {result['domain']} | **Query:** {result['query']}")
     output.append(f"**Fonte:** {result['file']} | **Trovati:** {result['count']} risultati\n")
 
@@ -89,7 +89,7 @@ if __name__ == "__main__":
                 print(f"   📄 design-system/{project_slug}/pages/{page_filename}.md (override della pagina)")
             print("")
             print(f"📖 Uso: quando costruisci una pagina, controlla prima design-system/{project_slug}/pages/[pagina].md.")
-            print(f"   Se esiste, le sue regole sostituiscono MASTER.md. Altrimenti usa MASTER.md.")
+            print("   Se esiste, le sue regole sostituiscono MASTER.md. Altrimenti usa MASTER.md.")
             print("=" * 60)
     # Ricerca per stack
     elif args.stack:

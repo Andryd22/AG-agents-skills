@@ -1,120 +1,156 @@
 #!/usr/bin/env python3
 """
-Session Manager - Antigravity Kit
-=================================
-Analizza lo stato del progetto, riconosce lo stack, conta i file e riassume la
-sessione in corso.
+Session Manager - fotografia del progetto per /status
 
 Uso:
-    python .agents/scripts/session_manager.py status [path]
-    python .agents/scripts/session_manager.py info [path]
+    python .agents/scripts/session_manager.py status [cartella]
+    python .agents/scripts/session_manager.py info [cartella]     # gli stessi dati in JSON
+
+Legge solo quello che si può verificare: file di configurazione, cartelle, git e piani in docs/.
+Non sa cosa stanno facendo gli agenti.
 """
 
-import os
-import json
 import argparse
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
 from pathlib import Path
-from typing import Dict, Any, List
 
-def get_project_root(path: str) -> Path:
-    return Path(path).resolve()
+SKIP = {'.git', 'node_modules', '.next', 'dist', 'build', '.venv', 'venv', '__pycache__', '.agent', '.agents',
+        '.agents.backups', '.gemini'}
+NODE_STACK = [
+    (('next',), 'Next.js'), (('react',), 'React'), (('vue',), 'Vue'), (('nuxt',), 'Nuxt'), (('svelte',), 'Svelte'),
+    (('astro',), 'Astro'), (('express',), 'Express'), (('fastify',), 'Fastify'), (('hono',), 'Hono'),
+    (('@nestjs/core',), 'NestJS'), (('three',), 'Three.js'), (('gsap',), 'GSAP'), (('tailwindcss',), 'Tailwind CSS'),
+    (('prisma', '@prisma/client'), 'Prisma'), (('drizzle-orm',), 'Drizzle'), (('typescript',), 'TypeScript'),
+]
+PYTHON_STACK = [('fastapi', 'FastAPI'), ('django', 'Django'), ('flask', 'Flask'), ('scikit-learn', 'scikit-learn'),
+                ('pandas', 'pandas'), ('torch', 'PyTorch'), ('tensorflow', 'TensorFlow'), ('scrapling', 'Scrapling')]
 
-def analyze_package_json(root: Path) -> Dict[str, Any]:
-    pkg_file = root / "package.json"
-    if not pkg_file.exists():
-        return {"type": "unknown", "dependencies": {}}
-    
+
+def read(path: Path) -> str:
     try:
-        with open(pkg_file, 'r', encoding='utf-8') as f:
-            data = json.load(f)
-            
-        deps = data.get("dependencies", {})
-        dev_deps = data.get("devDependencies", {})
-        all_deps = {**deps, **dev_deps}
-        
-        stack = []
-        if "next" in all_deps: stack.append("Next.js")
-        elif "react" in all_deps: stack.append("React")
-        elif "vue" in all_deps: stack.append("Vue")
-        elif "svelte" in all_deps: stack.append("Svelte")
-        elif "express" in all_deps: stack.append("Express")
-        elif "nestjs" in all_deps or "@nestjs/core" in all_deps: stack.append("NestJS")
-        
-        if "tailwindcss" in all_deps: stack.append("Tailwind CSS")
-        if "prisma" in all_deps: stack.append("Prisma")
-        if "typescript" in all_deps: stack.append("TypeScript")
-        
-        return {
-            "name": data.get("name", "unnamed"),
-            "version": data.get("version", "0.0.0"),
-            "stack": stack,
-            "scripts": list(data.get("scripts", {}).keys())
-        }
-    except Exception as e:
-        return {"error": str(e)}
+        return path.read_text(encoding='utf-8', errors='replace')
+    except OSError:
+        return ''
 
-def count_files(root: Path) -> Dict[str, int]:
-    stats = {"created": 0, "modified": 0, "total": 0}
-    # Per ora un conteggio semplice: un tracciamento completo richiederebbe git diff o una cronologia estesa
-    exclude = {".git", "node_modules", ".next", "dist", "build", ".agent", ".agents", ".agents.backups", ".gemini", "__pycache__"}
-    
-    for root_dir, dirs, files in os.walk(root):
-        dirs[:] = [d for d in dirs if d not in exclude]
-        stats["total"] += len(files)
-        
-    return stats
 
-def detect_features(root: Path) -> List[str]:
-    # Euristica: guarda i nomi delle cartelle in src/
-    features = []
-    src = root / "src"
-    if src.exists():
-        possible_dirs = ["components", "modules", "features", "app", "pages", "services"]
-        for d in possible_dirs:
-            p = src / d
-            if p.exists() and p.is_dir():
-                # Le sottocartelle sono probabilmente funzionalità
-                for child in p.iterdir():
-                    if child.is_dir():
-                        features.append(child.name)
-    return features[:10] # al massimo 10
+def node_info(root: Path) -> dict:
+    if not (root / 'package.json').is_file():
+        return {}
+    try:
+        data = json.loads(read(root / 'package.json'))
+    except ValueError as error:
+        return {'error': f'package.json non leggibile: {error}'}
+    deps = {**(data.get('dependencies') or {}), **(data.get('devDependencies') or {})}
+    return {'name': data.get('name'), 'version': data.get('version'),
+            'stack': ['Node.js'] + [label for names, label in NODE_STACK if any(name in deps for name in names)]}
 
-def print_status(root: Path):
-    info = analyze_package_json(root)
-    stats = count_files(root)
-    features = detect_features(root)
-    
-    print("\n=== Stato del progetto ===")
-    print(f"\n📁 Progetto: {info.get('name', root.name)}")
-    print(f"📂 Percorso: {root}")
-    print(f"🏷️  Tipo: {', '.join(info.get('stack') or ['generico'])}")
-    print("📊 Stato: attivo")
 
-    print("\n🔧 Stack:")
-    for tech in info.get('stack', []):
-        print(f"   • {tech}")
-        
-    print(f"\n✅ Moduli/funzionalità trovati ({len(features)}):")
-    for feat in features:
-        print(f"   • {feat}")
-    if not features:
-        print("   (nessun modulo di funzionalità riconosciuto)")
-        
-    print(f"\n📄 File: {stats['total']} in totale")
-    print("\n====================\n")
+def python_stack(root: Path, extensions: dict) -> list:
+    declared = read(root / 'requirements.txt') + read(root / 'pyproject.toml')
+    if not declared and not extensions.get('.py') and not extensions.get('.ipynb'):
+        return []
+    found = [label for name, label in PYTHON_STACK if re.search(rf'(?<![\w-]){re.escape(name)}(?![\w-])', declared, re.I)]
+    return ['Python'] + (['Jupyter'] if extensions.get('.ipynb') else []) + found
 
-def main():
-    parser = argparse.ArgumentParser(description="Stato del progetto e della sessione")
-    parser.add_argument("command", choices=["status", "info"], help="comando da eseguire")
-    parser.add_argument("path", nargs="?", default=".", help="cartella del progetto")
-    
+
+def latex_documents(root: Path) -> list:
+    candidates = [root / 'main.tex', root / 'latex' / 'main.tex', *sorted((root / 'latex').glob('*/main.tex'))]
+    return [path.parent.relative_to(root).as_posix() for path in candidates if path.is_file()]
+
+
+def git_info(root: Path) -> dict:
+    if not shutil.which('git'):
+        return {}
+
+    def run(*args):
+        result = subprocess.run(['git', '-C', str(root), *args], capture_output=True, text=True,
+                                encoding='utf-8', errors='replace', timeout=20)
+        return result.stdout.rstrip('\n') if result.returncode == 0 else None
+
+    status = run('status', '--porcelain')
+    if status is None:
+        return {}
+    codes = [line[:2] for line in status.splitlines()]
+    return {'branch': run('branch', '--show-current') or '(nessuno)',
+            'new': sum(code == '??' or 'A' in code for code in codes),
+            'modified': sum(code != '??' and 'A' not in code and 'D' not in code for code in codes),
+            'deleted': sum('D' in code for code in codes),
+            'last_commit': run('log', '-1', '--format=%h %s') or None}
+
+
+def plans(root: Path) -> list:
+    """Piani di /kit-plan con le caselle fatte e da fare."""
+    result = []
+    for path in sorted((root / 'docs').glob('PLAN-*.md')):
+        text = read(path)
+        result.append({'file': path.relative_to(root).as_posix(),
+                       'done': len(re.findall(r'^\s*[-*] \[[xX]\]', text, re.M)),
+                       'open': re.findall(r'^\s*[-*] \[ \]\s*(.+)', text, re.M)})
+    return result
+
+
+def collect(root: Path) -> dict:
+    extensions, total = {}, 0
+    for _, dirs, files in os.walk(root):
+        dirs[:] = [d for d in dirs if d not in SKIP]
+        total += len(files)
+        for name in files:
+            suffix = Path(name).suffix.lower()
+            extensions[suffix] = extensions.get(suffix, 0) + 1
+    node, latex = node_info(root), latex_documents(root)
+    return {'name': node.get('name') or root.name, 'path': str(root), 'version': node.get('version'),
+            'stack': node.get('stack', []) + python_stack(root, extensions) + (['LaTeX'] if latex else []),
+            'latex': latex, 'files': total, 'git': git_info(root), 'plans': plans(root),
+            **({'error': node['error']} if 'error' in node else {})}
+
+
+def print_status(info: dict) -> None:
+    print('=== Stato del progetto ===\n')
+    print(f"📁 Progetto: {info['name']}" + (f" {info['version']}" if info['version'] else ''))
+    print(f"📂 Percorso: {info['path']}")
+    print(f"🔧 Stack: {', '.join(info['stack']) or 'non riconosciuto'}")
+    if info['latex']:
+        print(f"📘 Documenti LaTeX: {', '.join(info['latex'])}")
+    print(f"📄 File: {info['files']}")
+    if 'error' in info:
+        print(f"⚠️ {info['error']}")
+    git = info['git']
+    if git:
+        print(f"🌿 Git: ramo {git['branch']}, {git['new']} nuovi, {git['modified']} modificati, {git['deleted']} eliminati da salvare")
+        if git['last_commit']:
+            print(f"   Ultimo commit: {git['last_commit']}")
+    else:
+        print('🌿 Git: non è un repository')
+    for plan in info['plans']:
+        print(f"\n📋 {plan['file']}: {plan['done']} fatti, {len(plan['open'])} da fare")
+        for task in plan['open'][:5]:
+            print(f'   • {task}')
+
+
+def main() -> int:
+    # Una console Windows in cp1252 non sa scrivere le emoji
+    if hasattr(sys.stdout, 'reconfigure'):
+        sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+    parser = argparse.ArgumentParser(description='Stato del progetto')
+    parser.add_argument('command', choices=['status', 'info'], nargs='?', default='status')
+    parser.add_argument('path', nargs='?', default='.', help='cartella del progetto')
     args = parser.parse_args()
-    root = get_project_root(args.path)
-    
-    if args.command == "status":
-        print_status(root)
-    elif args.command == "info":
-        print(json.dumps(analyze_package_json(root), indent=2))
+    root = Path(args.path).resolve()
+    if not root.is_dir():
+        print(f'Cartella inesistente: {root}', file=sys.stderr)
+        return 1
+    info = collect(root)
+    if args.command == 'info':
+        print(json.dumps(info, indent=2, ensure_ascii=False))
+    else:
+        print_status(info)
+    return 0
 
-if __name__ == "__main__":
-    main()
+
+if __name__ == '__main__':
+    sys.exit(main())

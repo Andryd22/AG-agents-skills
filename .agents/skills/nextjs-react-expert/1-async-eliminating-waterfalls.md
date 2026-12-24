@@ -7,7 +7,7 @@
 
 ## Panoramica
 
-Questa sezione contiene **6 regole** per eliminare i waterfall, compresi i pattern `after()` e `connection()` di Next.js.
+Questa sezione contiene **7 regole** per eliminare i waterfall, compresi i pattern `after()` e `connection()` di Next.js.
 
 ---
 
@@ -350,3 +350,35 @@ async function DynamicData() {
   return await fetchFreshData()
 }
 ```
+
+---
+
+## Regola 1.7: Controlla prima le condizioni economiche
+
+**Impatto:** ALTO  
+**Tag:** async, await, feature-flags, short-circuit  
+
+Quando un ramo richiede sia un valore remoto (`await`) sia una condizione **sincrona ed economica** (prop, dati della richiesta, stato già caricato), valuta prima quella economica. Altrimenti paghi la chiamata asincrona anche quando la condizione composta non può essere vera.
+
+**Sbagliato:**
+
+```typescript
+const someFlag = await getFlag()
+
+if (someFlag && someCondition) {
+  // ...
+}
+```
+
+**Corretto:**
+
+```typescript
+if (someCondition) {
+  const someFlag = await getFlag()
+  if (someFlag) {
+    // ...
+  }
+}
+```
+
+Tieni l'ordine originale se `someCondition` è costosa, dipende dal flag o se gli effetti collaterali devono avvenire in un ordine preciso.

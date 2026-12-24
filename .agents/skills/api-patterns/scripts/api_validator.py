@@ -1,218 +1,127 @@
 #!/usr/bin/env python3
 """
-API Validator - controlla che gli endpoint delle API seguano le buone pratiche.
-Valida le specifiche OpenAPI, il formato delle risposte e i problemi più comuni.
+API Validator - controllo statico di endpoint e specifiche OpenAPI
 
 Uso:
     python api_validator.py <cartella_progetto>
+
+ERRORI (fanno fallire): specifica OpenAPI illeggibile, senza versione, senza endpoint
+o con operazioni senza risposte dove la versione le richiede.
+AVVISI (non fanno fallire): nel codice degli endpoint, corpo della richiesta usato senza
+una validazione riconoscibile, autenticazione non riconoscibile sulle scritture, dettagli
+dell'errore restituiti al client.
+
+Conta solo i file che definiscono davvero un endpoint: client, costanti e tipi con "api"
+nel nome non c'entrano. Gestione degli errori e autenticazione possono stare nel framework
+o in un middleware, quindi la loro assenza in un file non è mai un errore.
 """
-import sys
 import json
+import os
 import re
+import sys
 from pathlib import Path
 
-# Codifica della console di Windows per l'output Unicode
-try:
-    sys.stdout.reconfigure(encoding='utf-8', errors='replace')
-    sys.stderr.reconfigure(encoding='utf-8', errors='replace')
-except AttributeError:
-    pass  # Python < 3.7
+SKIP = {'node_modules', '.git', 'dist', 'build', '.next', '__pycache__', '.venv', 'venv',
+        '.agent', '.agents', '.agents.backups'}
+CODE = {'.ts', '.js', '.mjs', '.tsx', '.jsx', '.py'}
+METHODS = ('get', 'post', 'put', 'patch', 'delete', 'head', 'options', 'trace')
+ENDPOINT = re.compile(
+    r'export\s+(?:async\s+)?(?:function|const)\s+(?:GET|POST|PUT|PATCH|DELETE)\b'          # Next.js route handler
+    r'|\b(?:app|router|server|fastify|api|\w+Router|\w+Routes)\.(?:get|post|put|patch|delete)\(\s*["\'`]/'  # Express, Hono, Fastify
+    r'|^\s*@\w+\.(?:get|post|put|patch|delete|route)\(\s*["\']'                            # FastAPI, Flask
+    r'|^\s*@(?:Get|Post|Put|Patch|Delete)\('                                               # NestJS
+    r'|export\s+default\s+(?:async\s+)?function\s+\w*\s*\(\s*req\b', re.M)                 # Next.js pages/api
+WRITES = re.compile(r'\b(?:POST|PUT|PATCH|DELETE)\b|\.(?:post|put|patch|delete)\(|@(?:Post|Put|Patch|Delete)\(')
+BODY = re.compile(r'\breq(?:uest)?\.(?:body|json\(\)|get_json\()|\bc\.req\.json\(')
+VALIDATION = re.compile(r'validat|schema|\bzod\b|\bz\.|\bjoi\b|\byup\b|valibot|pydantic|BaseModel|safeParse|\.parse\(', re.I)
+AUTH = re.compile(r'auth|jwt|session|token|guard|middleware|current_user|apikey|api_key|signature', re.I)
+LEAK = re.compile(r'(?:json|send)\([^)]*\b(?:err|error|e)\.stack\b|traceback\.format_exc\(\)')
 
-def find_api_files(project_path: Path) -> list:
-    """Trova i file che riguardano le API."""
-    patterns = [
-        "**/*api*.ts", "**/*api*.js", "**/*api*.py",
-        "**/routes/*.ts", "**/routes/*.js", "**/routes/*.py",
-        "**/controllers/*.ts", "**/controllers/*.js",
-        "**/endpoints/*.ts", "**/endpoints/*.py",
-        "**/*.openapi.json", "**/*.openapi.yaml",
-        "**/swagger.json", "**/swagger.yaml",
-        "**/openapi.json", "**/openapi.yaml"
-    ]
-    
-    files = []
-    for pattern in patterns:
-        files.extend(project_path.glob(pattern))
-    
-    # Esclude node_modules e simili
-    skip = {'node_modules', '.git', 'dist', 'build', '__pycache__', '.agent', '.agents', '.agents.backups'}
-    return [f for f in files if not skip.intersection(f.parts)]
 
-def check_openapi_spec(file_path: Path) -> dict:
-    """Controlla una specifica OpenAPI/Swagger."""
-    issues = []
-    passed = []
-    
+def project_files(root: Path):
+    for folder, dirs, names in os.walk(root):
+        dirs[:] = sorted(d for d in dirs if d not in SKIP)
+        for name in sorted(names):
+            yield Path(folder) / name
+
+
+def check_spec(path: Path) -> tuple:
+    """Controlla una specifica OpenAPI o Swagger. Lo YAML si controlla solo nella struttura di base."""
+    content = path.read_text(encoding='utf-8', errors='replace')
+    if path.suffix != '.json':
+        errors = [] if re.search(r'^\s*["\']?(?:openapi|swagger)["\']?\s*:', content, re.M) else ['Versione OpenAPI mancante']
+        if not re.search(r'^\s*["\']?(?:paths|webhooks|components)["\']?\s*:', content, re.M):
+            errors.append('Nessun endpoint definito')
+        return errors, []
     try:
-        content = file_path.read_text(encoding='utf-8')
-        
-        if file_path.suffix == '.json':
-            spec = json.loads(content)
-        else:
-            # Controllo di base sullo YAML
-            if 'openapi:' in content or 'swagger:' in content:
-                passed.append("[OK] Versione OpenAPI/Swagger definita")
-            else:
-                issues.append("[X] Nessuna versione OpenAPI trovata")
-            
-            if 'paths:' in content:
-                passed.append("[OK] La sezione paths esiste")
-            else:
-                issues.append("[X] Nessun path definito")
-            
-            if 'components:' in content or 'definitions:' in content:
-                passed.append("[OK] Componenti dello schema definiti")
-            
-            return {'file': str(file_path), 'passed': passed, 'issues': issues, 'type': 'openapi'}
-        
-        # Controlli sull'OpenAPI in JSON
-        if 'openapi' in spec or 'swagger' in spec:
-            passed.append("[OK] Versione OpenAPI definita")
-        
-        if 'info' in spec:
-            if 'title' in spec['info']:
-                passed.append("[OK] Titolo dell'API definito")
-            if 'version' in spec['info']:
-                passed.append("[OK] Versione dell'API definita")
-            if 'description' not in spec['info']:
-                issues.append("[!] Manca la descrizione dell'API")
-        
-        if 'paths' in spec:
-            path_count = len(spec['paths'])
-            passed.append(f"[OK] {path_count} endpoint definiti")
-            
-            # Controlla ogni path
-            for path, methods in spec['paths'].items():
-                for method, details in methods.items():
-                    if method in ['get', 'post', 'put', 'patch', 'delete']:
-                        if 'responses' not in details:
-                            issues.append(f"[X] {method.upper()} {path}: nessuna risposta definita")
-                        if 'summary' not in details and 'description' not in details:
-                            issues.append(f"[!] {method.upper()} {path}: nessuna descrizione")
-        
-    except Exception as e:
-        issues.append(f"[X] Errore di lettura della specifica: {e}")
-    
-    return {'file': str(file_path), 'passed': passed, 'issues': issues, 'type': 'openapi'}
+        spec = json.loads(content)
+    except ValueError as error:
+        return [f'JSON non valido: {error}'], []
+    if not isinstance(spec, dict):
+        return ['La specifica non è un oggetto JSON'], []
+    errors, warnings = [], []
+    version = str(spec.get('openapi') or spec.get('swagger') or '')
+    if not version:
+        errors.append('Versione OpenAPI mancante')
+    if not any(key in spec for key in ('paths', 'webhooks', 'components')):
+        errors.append('Nessun endpoint definito')
+    needs_responses = version.startswith(('2.', '3.0'))   # dalla 3.1 responses è facoltativo
+    for route, operations in (spec.get('paths') or {}).items():
+        for method, details in (operations or {}).items():
+            if method not in METHODS or not isinstance(details, dict):
+                continue
+            label = f'{method.upper()} {route}'
+            if not details.get('responses'):
+                (errors if needs_responses else warnings).append(f'{label}: nessuna risposta definita')
+            if not (details.get('summary') or details.get('description')):
+                warnings.append(f'{label}: senza summary né description')
+    return errors, warnings
 
-def check_api_code(file_path: Path) -> dict:
-    """Cerca i problemi più comuni nel codice di un'API."""
-    issues = []
-    passed = []
-    
-    try:
-        content = file_path.read_text(encoding='utf-8')
-        
-        # Gestione degli errori
-        error_patterns = [
-            r'try\s*{', r'try:', r'\.catch\(',
-            r'except\s+', r'catch\s*\('
-        ]
-        has_error_handling = any(re.search(p, content) for p in error_patterns)
-        if has_error_handling:
-            passed.append("[OK] Gestione degli errori presente")
-        else:
-            issues.append("[X] Nessuna gestione degli errori trovata")
-        
-        # Codici di stato
-        status_patterns = [
-            r'status\s*\(\s*\d{3}\s*\)', r'statusCode\s*[=:]\s*\d{3}',
-            r'HttpStatus\.', r'status_code\s*=\s*\d{3}',
-            r'\.status\(\d{3}\)', r'res\.status\('
-        ]
-        has_status = any(re.search(p, content) for p in status_patterns)
-        if has_status:
-            passed.append("[OK] Codici di stato HTTP usati")
-        else:
-            issues.append("[!] Nessun codice di stato HTTP esplicito")
-        
-        # Validazione
-        validation_patterns = [
-            r'validate', r'schema', r'zod', r'joi', r'yup',
-            r'pydantic', r'@Body\(', r'@Query\('
-        ]
-        has_validation = any(re.search(p, content, re.I) for p in validation_patterns)
-        if has_validation:
-            passed.append("[OK] Validazione degli input presente")
-        else:
-            issues.append("[!] Nessuna validazione degli input trovata")
-        
-        # Middleware di autenticazione
-        auth_patterns = [
-            r'auth', r'jwt', r'bearer', r'token',
-            r'middleware', r'guard', r'@Authenticated'
-        ]
-        has_auth = any(re.search(p, content, re.I) for p in auth_patterns)
-        if has_auth:
-            passed.append("[OK] Autenticazione/autorizzazione trovata")
-        
-        # Rate limiting
-        rate_patterns = [r'rateLimit', r'throttle', r'rate.?limit']
-        has_rate = any(re.search(p, content, re.I) for p in rate_patterns)
-        if has_rate:
-            passed.append("[OK] Rate limiting presente")
-        
-        # Log
-        log_patterns = [r'console\.log', r'logger\.', r'logging\.', r'log\.']
-        has_logging = any(re.search(p, content) for p in log_patterns)
-        if has_logging:
-            passed.append("[OK] Log presenti")
-        
-    except Exception as e:
-        issues.append(f"[X] Errore di lettura: {e}")
-    
-    return {'file': str(file_path), 'passed': passed, 'issues': issues, 'type': 'code'}
 
-def main():
-    target = sys.argv[1] if len(sys.argv) > 1 else "."
-    project_path = Path(target)
-    
-    print("\n" + "=" * 60)
-    print("  API VALIDATOR - buone pratiche degli endpoint")
-    print("=" * 60 + "\n")
-    
-    api_files = find_api_files(project_path)
-    
-    if not api_files:
-        print("[!] Nessun file di API trovato.")
-        print("   Cerco: routes/, controllers/, api/, openapi.json/yaml")
-        print(json.dumps({"status": "not_applicable", "message": "Nessun file di API trovato"}))
-        sys.exit(0)
-    
-    results = []
-    for file_path in api_files[:15]:  # al massimo 15 file
-        if 'openapi' in file_path.name.lower() or 'swagger' in file_path.name.lower():
-            result = check_openapi_spec(file_path)
-        else:
-            result = check_api_code(file_path)
-        results.append(result)
-    
-    # Stampa i risultati
-    total_issues = 0
-    total_passed = 0
-    
-    for result in results:
-        print(f"\n[FILE] {result['file']} [{result['type']}]")
-        for item in result['passed']:
-            print(f"   {item}")
-            total_passed += 1
-        for item in result['issues']:
-            print(f"   {item}")
-            if item.startswith("[X]"):
-                total_issues += 1
-    
-    print("\n" + "=" * 60)
-    print(f"[RISULTATI] {total_passed} superati, {total_issues} problemi critici")
-    print("=" * 60)
-    
-    if total_issues == 0:
-        print("[OK] Validazione delle API superata")
-        print(json.dumps({"status": "passed", "files_checked": len(results), "message": "Audit statico dei file API rilevati"}))
-        sys.exit(0)
-    else:
-        print("[X] Correggi i problemi critici prima del deploy")
-        print(json.dumps({"status": "failed", "issues_found": total_issues}))
-        sys.exit(1)
+def check_code(content: str) -> list:
+    warnings = []
+    if BODY.search(content) and not VALIDATION.search(content):
+        warnings.append("Il corpo della richiesta è usato senza una validazione riconoscibile")
+    if WRITES.search(content) and not AUTH.search(content):
+        warnings.append("Endpoint di scrittura: nessuna autenticazione in questo file, controlla che sia nel middleware")
+    if LEAK.search(content):
+        warnings.append("Lo stack dell'errore finisce nella risposta")
+    return warnings
 
-if __name__ == "__main__":
-    main()
+
+def main() -> int:
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, 'reconfigure'):
+            stream.reconfigure(encoding='utf-8', errors='replace')
+    root = Path(sys.argv[1] if len(sys.argv) > 1 else '.').resolve()
+    if not root.is_dir():
+        print(json.dumps({'status': 'failed', 'message': 'Cartella inesistente'}))
+        return 1
+    checked = errors_found = warnings_found = 0
+    for path in project_files(root):
+        name = path.name.lower()
+        if path.suffix in {'.json', '.yaml', '.yml'} and re.search(r'openapi|swagger', name):
+            errors, warnings = check_spec(path)
+        elif path.suffix in CODE and not re.search(r'\.(?:test|spec|d)\.|^test_|_test\.py$', name):
+            content = path.read_text(encoding='utf-8', errors='replace')
+            if not ENDPOINT.search(content):
+                continue
+            errors, warnings = [], check_code(content)
+        else:
+            continue
+        checked += 1
+        errors_found += len(errors)
+        warnings_found += len(warnings)
+        for label, items in (('ERRORE', errors), ('AVVISO', warnings)):
+            for item in items:
+                print(f'[{label}] {path.relative_to(root).as_posix()}: {item}')
+    status = 'not_applicable' if not checked else 'failed' if errors_found else 'passed'
+    message = f'{checked} file, {errors_found} errori, {warnings_found} avvisi' if checked else 'Nessun endpoint o specifica trovati'
+    print(json.dumps({'script': 'api_validator', 'status': status, 'files_checked': checked,
+                      'errors': errors_found, 'warnings': warnings_found, 'message': message},
+                     indent=2, ensure_ascii=False))
+    return 1 if status == 'failed' else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

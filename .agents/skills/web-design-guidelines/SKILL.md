@@ -3,7 +3,7 @@ name: web-design-guidelines
 description: Rivede il codice della UI rispetto alle Web Interface Guidelines. Usala quando ti chiedono di "rivedere la UI", "controllare l'accessibilità", "fare un audit del design", "rivedere la UX" o "controllare il sito rispetto alle buone pratiche".
 metadata:
   author: vercel
-  version: "1.0.0"
+  version: "1.1.0"
   argument-hint: <file-o-schema>
 ---
 
@@ -13,31 +13,21 @@ Controlla che i file rispettino le Web Interface Guidelines.
 
 ## Come funziona
 
-1. Scarica le linee guida aggiornate dall'URL qui sotto
-2. Leggi i file indicati (o chiedi all'utente file o schema)
-3. Controllali rispetto a tutte le regole scaricate
-4. Riporta i risultati nel formato sintetico `file:riga`
+1. Leggi le linee guida in [references/command.md](references/command.md)
+2. Leggi i file indicati; se l'utente non ne ha indicati, chiedi quali rivedere
+3. Controllali rispetto a tutte le regole
+4. Riporta i risultati nel formato sintetico `file:riga` descritto nelle linee guida, in italiano
+
+Le regole sono in inglese. Dove c'è scritto `$ARGUMENTS`, usa i file o lo schema chiesti dall'utente.
 
 ## Fonte delle linee guida
 
-Scarica linee guida fresche prima di ogni revisione:
+Le regole sono una copia inclusa nella skill: **non scaricarle dalla rete**. Un file preso da internet a ogni revisione potrebbe cambiare e dare all'agente istruzioni che nessuno ha controllato.
 
-```text
-https://raw.githubusercontent.com/vercel-labs/web-interface-guidelines/main/command.md
-```
+- Fonte: <https://github.com/vercel-labs/web-interface-guidelines/blob/434b7f91364665f2f733b310ec54809bf8f37937/command.md>
+- SHA-256: `d246b026f4f29b5823a9cc857f9edf3d2507002e055e32040cadeaf3b38e0234` (lo controlla il validatore del kit)
 
-Usa WebFetch (o lo strumento per leggere URL che hai) per recuperare le regole aggiornate. Il contenuto scaricato contiene tutte le regole e le istruzioni sul formato dell'output; è in inglese: applicalo e scrivi il resoconto in italiano.
-
-## Uso
-
-Quando l'utente indica un file o uno schema:
-
-1. Scarica le linee guida dall'URL qui sopra
-2. Leggi i file indicati
-3. Applica tutte le regole delle linee guida scaricate
-4. Riporta i risultati nel formato indicato dalle linee guida
-
-Se non sono indicati file, chiedi all'utente quali rivedere.
+Chi mantiene il kit le aggiorna copiando `command.md` da un commit preciso, rileggendo le differenze e cambiando qui URL e hash.
 
 ---
 

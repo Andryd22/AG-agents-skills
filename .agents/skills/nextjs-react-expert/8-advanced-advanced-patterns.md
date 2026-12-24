@@ -7,7 +7,7 @@
 
 ## Panoramica
 
-Questa sezione contiene **3 regole** dedicate ai pattern avanzati.
+Questa sezione contiene **4 regole** dedicate ai pattern avanzati.
 
 ---
 
@@ -147,3 +147,42 @@ function SearchInput({ onSearch }: { onSearch: (q: string) => void }) {
   }, [query])
 }
 ```
+
+---
+
+## Regola 8.4: Non mettere gli Effect Event tra le dipendenze
+
+**Impatto:** BASSO  
+**Tag:** advanced, hooks, useEffectEvent, dependencies  
+
+La funzione restituita da `useEffectEvent` cambia identità a ogni render, di proposito. Se la metti nelle dipendenze l'effect riparte ogni volta e il linter segnala un errore. Tra le dipendenze restano solo i valori reattivi.
+
+**Sbagliato:**
+
+```tsx
+const handleConnected = useEffectEvent(onConnected)
+
+useEffect(() => {
+  const connection = createConnection(roomId)
+  connection.on('connected', handleConnected)
+  connection.connect()
+
+  return () => connection.disconnect()
+}, [roomId, handleConnected])
+```
+
+**Corretto:**
+
+```tsx
+const handleConnected = useEffectEvent(onConnected)
+
+useEffect(() => {
+  const connection = createConnection(roomId)
+  connection.on('connected', handleConnected)
+  connection.connect()
+
+  return () => connection.disconnect()
+}, [roomId])
+```
+
+Riferimento: [useEffectEvent](https://react.dev/reference/react/useEffectEvent)

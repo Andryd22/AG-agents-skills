@@ -10,7 +10,7 @@ trigger: always_on
 
 ## CRITICO: PROTOCOLLO DI AGENTI E SKILL (PARTI DA QUI)
 
-> **OBBLIGATORIO:** prima di qualsiasi implementazione, assegna la richiesta all'agente giusto e carica le sue skill. È la regola con la priorità più alta.
+> Prima di un'implementazione, assegna la richiesta all'agente giusto e carica le skill che servono.
 
 Gli agenti del kit sono custom agent di Antigravity in `.agents/agents/`. Le skill stanno in `.agents/skills/` e fanno anche da slash command (`/kit-plan`, `/debug`, `/test`, `/orchestrate`, ...).
 
@@ -47,9 +47,7 @@ L'utente deve sempre vedere quale agente e quali skill sono al lavoro. Ogni risp
 
 ## 🤖 ROUTING INTELLIGENTE DEGLI AGENTI
 
-**SEMPRE ATTIVO: prima di rispondere a QUALSIASI richiesta, analizzala e scegli da solo gli agenti migliori.**
-
-> 🔴 **OBBLIGATORIO:** segui il protocollo di `@[skills/intelligent-routing]` per classificare la richiesta e scegliere l'agente. Questa regola è **always_on** e va eseguita prima di ogni risposta.
+Davanti a una richiesta di lavoro scegli da solo l'agente adatto, seguendo `@[skills/intelligent-routing]`. Per una domanda semplice o una modifica di poche righe rispondi direttamente, senza routing.
 
 ---
 
@@ -78,7 +76,7 @@ L'utente deve sempre vedere quale agente e quali skill sono al lavoro. Ogni risp
 **TUTTO il codice DEVE seguire le regole di `@[skills/clean-code]`. Nessuna eccezione.**
 
 - **Codice**: conciso, diretto, niente sovraingegnerizzazione. Si spiega da solo.
-- **Test**: obbligatori. Piramide (unit > integrazione > E2E) + schema AAA.
+- **Test**: per ogni logica nuova o corretta, scritti da chi fa la modifica. Piramide (unit > integrazione > E2E) + schema AAA.
 - **Prestazioni**: prima misura. Segui gli standard attuali (Core Web Vitals).
 - **Infrastruttura e sicurezza**: controlla che i segreti siano al sicuro.
 
@@ -92,7 +90,7 @@ L'utente deve sempre vedere quale agente e quali skill sono al lavoro. Ogni risp
 
 ### 🗺️ Mappa del sistema
 
-> 🔴 **OBBLIGATORIO:** a inizio sessione leggi `.agents/ARCHITECTURE.md` per conoscere agenti, skill e script.
+Agenti, skill e script sono descritti in `.agents/ARCHITECTURE.md`: aprilo quando ti serve l'elenco completo, non a ogni sessione.
 
 **Percorsi:**
 
@@ -114,7 +112,7 @@ L'utente deve sempre vedere quale agente e quali skill sono al lavoro. Ogni risp
 
 ### 🛑 Socratic Gate
 
-**OBBLIGATORIO: ogni richiesta dell'utente passa dal Socratic Gate prima dell'implementazione (scrivere codice, creare file, delegare lavoro). Leggere file per capire la richiesta è sempre permesso.**
+Prima di implementare, controlla se manca un'informazione che cambierebbe il risultato e che non trovi nella richiesta o nei file. Se manca, chiedila (al massimo 3 domande); se non manca, procedi. Leggere file per capire la richiesta è sempre permesso.
 
 | Tipo di richiesta | Strategia | Cosa fare |
 | --- | --- | --- |
@@ -168,7 +166,7 @@ L'utente deve sempre vedere quale agente e quali skill sono al lavoro. Ogni risp
 
 - **Principali**: `orchestrator`, `backend-specialist` (API/DB/sicurezza/deploy), `frontend-specialist` (UI/UX/prestazioni/SEO), `debugger`
 - **Skill chiave**: `clean-code`, `intelligent-routing`, `brainstorm`, `kit-plan`, `frontend-design`
-- **Comandi**: `/brainstorm`, `/kit-plan`, `/orchestrate`, `/debug`, `/test`, `/status`, `/caveman`, `/ui-ux-pro-max`, `/latex`, `/scroll-film`, `/scroll-experience`, `/scroll-studio`, `/classic-ml`
+- **Comandi**: `/brainstorm`, `/kit-plan`, `/orchestrate`, `/debug`, `/test`, `/status`, `/caveman`, `/ui-ux-pro-max`, `/latex`, `/scroll-film`, `/scroll-studio`, `/classic-ml`
 
 ### Script principali
 

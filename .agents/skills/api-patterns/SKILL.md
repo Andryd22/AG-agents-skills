@@ -1,6 +1,6 @@
 ---
 name: api-patterns
-description: Principi di progettazione delle API e come decidere. Scelta tra REST, GraphQL e tRPC, formato delle risposte, versioning, paginazione, autenticazione, rate limiting e test di sicurezza.
+description: Progettazione delle API - scelta tra REST, GraphQL e tRPC, formato delle risposte, versioning, paginazione, autenticazione, rate limiting. Usala quando progetti o rivedi un'API o i suoi endpoint.
 ---
 
 # Schemi per le API

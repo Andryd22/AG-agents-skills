@@ -1,6 +1,6 @@
 ---
 name: intelligent-routing
-description: Scelta automatica dell'agente e smistamento dei compiti. Classifica ogni richiesta, sceglie gli agenti specialisti in .agents/agents/ e passa loro il lavoro con invoke_subagent, senza che l'utente debba nominarli.
+description: Scelta automatica dell'agente e smistamento dei compiti agli specialisti in .agents/agents/ con invoke_subagent. Usala quando una richiesta di lavoro può andare a uno specialista e l'utente non ne ha nominato uno.
 metadata:
   version: "2.0.0"
 ---
@@ -20,8 +20,8 @@ metadata:
 | **DOMANDA** | "cos'è", "come funziona", "spiegami" | Solo LIVELLO 0 | Risposta testuale |
 | **ANALISI** | "analizza", "elenca i file", "panoramica" | LIVELLO 0 + explorer-agent | Resoconto in chat (nessun file) |
 | **CODICE SEMPLICE** | "correggi", "aggiungi", "cambia" (un solo file) | LIVELLO 0 + LIVELLO 1 (leggero) | Modifica diretta |
-| **CODICE COMPLESSO** | "costruisci", "crea", "implementa", "refactoring" | LIVELLO 0 + LIVELLO 1 (completo) + agente | **Serve `docs/PLAN-{slug}.md`** |
-| **DESIGN/UI** | "design", "UI", "pagina", "dashboard" | LIVELLO 0 + LIVELLO 1 + agente | **Serve `docs/PLAN-{slug}.md`** |
+| **CODICE COMPLESSO** | "costruisci", "crea", "implementa", "refactoring" | LIVELLO 0 + LIVELLO 1 (completo) + agente | Piano in `docs/PLAN-{slug}.md` solo se il perimetro è ancora da definire |
+| **DESIGN/UI** | "design", "UI", "pagina", "dashboard" | LIVELLO 0 + LIVELLO 1 + agente | Come sopra; per una modifica circoscritta si procede |
 | **SLASH COMMAND** | /kit-plan, /orchestrate, /debug, ... | La skill con quel nome | Variabile |
 
 ## 2. Tabella di scelta degli agenti
@@ -30,14 +30,14 @@ metadata:
 
 | Intento dell'utente | Parole chiave / dominio | Specialisti suggeriti | Automatico? |
 | --- | --- | --- | --- |
-| **Autenticazione** | "login", "auth", "registrazione", "password", "jwt" | `backend-specialist` + `test-engineer` | ✅ SÌ |
+| **Autenticazione** | "login", "auth", "registrazione", "password", "jwt" | `backend-specialist` | ✅ SÌ |
 | **Componente UI** | "pulsante", "card", "layout", "stile" | `frontend-specialist` | ✅ SÌ |
-| **App web** | "webapp", "nextjs", "react", "vue" | `frontend-specialist` + `backend-specialist` + `test-engineer` | ⚠️ PRIMA CHIEDI |
+| **App web** | "webapp", "nextjs", "react", "vue" | `frontend-specialist` + `backend-specialist` | ⚠️ PRIMA CHIEDI |
 | **Design di API** | "design delle API", "OpenAPI", "contratto", "versioning" | `api-designer` | ✅ SÌ |
-| **Endpoint** | "endpoint", "rotta", "POST", "GET" | `backend-specialist` + `test-engineer` | ✅ SÌ |
+| **Endpoint** | "endpoint", "rotta", "POST", "GET" | `backend-specialist` | ✅ SÌ |
 | **Database** | "schema", "migrazione", "query", "tabella" | `backend-specialist` | ✅ SÌ |
 | **Scraping** | "scraping", "crawler", "spider", "estrai dati da un sito" | `backend-specialist` (con la skill `scrapling`) | ✅ SÌ |
-| **Bug** | "errore", "bug", "non funziona", "rotto" | `debugger` + `explorer-agent` + `test-engineer` | ✅ SÌ |
+| **Bug** | "errore", "bug", "non funziona", "rotto" | `debugger` | ✅ SÌ |
 | **Test unitari e di integrazione** | "test", "copertura", "unit", "tdd" | `test-engineer` | ✅ SÌ |
 | **E2E / QA** | "e2e", "playwright", "cypress", "regressione" | `qa-automation-engineer` | ✅ SÌ |
 | **Deploy** | "deploy", "produzione", "CI/CD", "docker" | `backend-specialist` | ✅ SÌ |
@@ -78,7 +78,7 @@ metadata:
 2. **Di' quali agenti e skill usi**, nella prima riga della risposta, come stabilito in "Annuncia agenti e skill" in `rules/GEMINI.md`:
 
    ```text
-   🤖 @backend-specialist + @test-engineer · 📚 api-patterns, test
+   🤖 @backend-specialist · 📚 api-patterns, test
    ```
 
    Prima di passare il lavoro scrivi `↪ @<agente>: <compito>`, quando torna `↩ @<agente>`.

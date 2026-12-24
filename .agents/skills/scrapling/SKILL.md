@@ -5,7 +5,7 @@ license: BSD-3-Clause, vedi LICENSE.txt
 metadata:
   author: D4Vinci
   source: https://github.com/D4Vinci/Scrapling/tree/main/agent-skill
-  version: "0.5.3"
+  version: "0.5.4"
 ---
 
 # Scrapling
@@ -16,7 +16,9 @@ Il suo parser impara dai cambiamenti dei siti e ritrova da solo gli elementi qua
 
 **Richiede Python 3.10+.**
 
-Questa skill è la traduzione, con adattamenti, della skill ufficiale di Scrapling (versione 0.5.3). I file in `references/` sono gli originali in inglese, copiati identici.
+Questa skill è la traduzione, con adattamenti, della skill ufficiale di Scrapling (versione 0.5.4). I file in `references/` sono gli originali in inglese, copiati identici.
+
+**Dalla 0.5.4** i fetcher con il browser aspettano solo `domcontentloaded` (`load_dom=True` per aspettare il caricamento completo) e non mandano più da soli il referer di Google (`google_search=True` per averlo).
 
 > Note:
 >
@@ -32,7 +34,7 @@ Questa skill è la traduzione, con adattamenti, della skill ufficiale di Scrapli
 
 Crea un ambiente virtuale Python nel modo che hai a disposizione, per esempio con `venv`, poi dentro l'ambiente lancia:
 
-`pip install "scrapling[all]>=0.5.3"`
+`pip install "scrapling[all]>=0.5.4"`
 
 Per il fetch con il browser, installa una volta il browser e le sue dipendenze:
 
@@ -217,7 +219,7 @@ Modalità stealth avanzata:
 from scrapling.fetchers import StealthyFetcher, StealthySession
 
 with StealthySession(headless=True, solve_cloudflare=True) as session:  # Tiene aperto il browser finché non hai finito
-    page = session.fetch('https://nopecha.com/demo/cloudflare', google_search=False)
+    page = session.fetch('https://nopecha.com/demo/cloudflare', google_search=True)
     data = page.css('#padded_content a').getall()
 
 # Oppure una richiesta singola: apre il browser per questa richiesta e lo chiude quando ha finito
@@ -231,7 +233,7 @@ Automazione completa del browser:
 from scrapling.fetchers import StealthyFetcher, StealthySession
 
 with StealthySession(headless=True, disable_resources=False, network_idle=True) as session:  # Tiene aperto il browser finché non hai finito
-    page = session.fetch('https://quotes.toscrape.com/', load_dom=False)
+    page = session.fetch('https://quotes.toscrape.com/', load_dom=True)
     data = page.xpath('//span[@class="text"]/text()').getall()  # Selettore XPath, se lo preferisci
 
 # Oppure una richiesta singola: apre il browser per questa richiesta e lo chiude quando ha finito

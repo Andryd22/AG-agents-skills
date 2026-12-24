@@ -1,6 +1,6 @@
 ---
 name: nodejs-best-practices
-description: Principi di sviluppo in Node.js e come decidere. Scelta del framework, schemi asincroni, sicurezza e architettura. Insegna a ragionare, non a copiare.
+description: Principi di sviluppo in Node.js - scelta del framework, codice asincrono, sicurezza, architettura, test integrati. Usala quando scrivi o rivedi un backend o uno strumento in Node.js.
 ---
 
 # Buone pratiche per Node.js

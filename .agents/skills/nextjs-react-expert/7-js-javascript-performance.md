@@ -7,7 +7,7 @@
 
 ## Panoramica
 
-Questa sezione contiene **12 regole** dedicate alle prestazioni di JavaScript.
+Questa sezione contiene **14 regole** dedicate alle prestazioni di JavaScript.
 
 ---
 
@@ -689,3 +689,68 @@ const sorted = [...items].sort((a, b) => a.value - b.value)
 - `.toReversed()`: inversione immutabile
 - `.toSpliced()`: splice immutabile
 - `.with()`: sostituzione immutabile di un elemento
+
+---
+
+## Regola 7.13: Usa flatMap per trasformare e filtrare insieme
+
+**Impatto:** MEDIO-BASSO  
+**Tag:** javascript, arrays, flatMap, filter  
+
+`.map().filter(Boolean)` crea un array intermedio e scarta anche i valori falsy validi (`0`, `''`). `.flatMap()` trasforma e filtra in un passaggio, con i tipi giusti in TypeScript.
+
+**Sbagliato:**
+
+```typescript
+const userNames = users
+  .map(user => user.isActive ? user.name : null)
+  .filter(Boolean)
+```
+
+**Corretto:**
+
+```typescript
+const userNames = users.flatMap(user =>
+  user.isActive ? [user.name] : []
+)
+```
+
+Il guadagno di velocità si vede solo su array grandi: altrove scegli la forma più leggibile.
+
+---
+
+## Regola 7.14: Rimanda il lavoro non critico con requestIdleCallback
+
+**Impatto:** MEDIO  
+**Tag:** javascript, idle, scheduling, analytics  
+
+`requestIdleCallback()` esegue il lavoro non urgente quando il browser è libero, così il thread principale resta disponibile per interazioni e animazioni.
+
+**Sbagliato (blocca il thread durante l'interazione):**
+
+```typescript
+function handleSearch(query: string) {
+  setResults(searchItems(query))
+  analytics.track('search', { query })
+  saveToRecentSearches(query)
+}
+```
+
+**Corretto (il lavoro secondario aspetta):**
+
+```typescript
+// Ripiego per i browser che non lo supportano
+const scheduleIdle = window.requestIdleCallback ?? ((cb: () => void) => setTimeout(cb, 1))
+
+function handleSearch(query: string) {
+  setResults(searchItems(query))
+  scheduleIdle(() => {
+    analytics.track('search', { query })
+    saveToRecentSearches(query)
+  })
+}
+```
+
+Con `{ timeout: 2000 }` come secondo argomento il lavoro parte comunque entro quel tempo. Per un compito lungo, elabora un pezzo finché `deadline.timeRemaining() > 0` e pianifica il resto.
+
+**Va bene per:** statistiche, salvataggi in localStorage o IndexedDB, prefetch, inizializzazioni secondarie. **Non usarlo per** quello che l'utente sta aspettando.

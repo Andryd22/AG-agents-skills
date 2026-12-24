@@ -5,7 +5,7 @@
 ```js
 const renderer = new THREE.WebGLRenderer({
   canvas: document.querySelector('.webgl-canvas'),
-  antialias: matchMedia('(min-width: 1024px)').matches && !isMobile,
+  antialias: matchMedia('(min-width: 1024px)').matches,
   powerPreference: 'high-performance',
 });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -20,10 +20,12 @@ const scene = new THREE.Scene();
 scene.fog = new THREE.Fog(0x0b0e14, 8, 40); // come lo sfondo; nasconde la comparsa al piano lontano
 const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 100);
 
+const debounce = (fn, ms) => { let id; return () => { clearTimeout(id); id = setTimeout(fn, ms); }; };
 const resize = () => {
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
+  requestRender();   // vedi "Disegnare la scena" in scroll-integration.md
 };
 addEventListener('resize', debounce(resize, 150));
 ```
@@ -65,7 +67,7 @@ tex.colorSpace = THREE.SRGBColorSpace;      // mappe di colore
 tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
 ```
 
-- Dimensioni potenza di due; KTX2/Basis per i set di texture
+- KTX2/Basis per i set di texture (con la compressione a blocchi le dimensioni devono essere multiple di 4)
 - `texture.generateMipmaps = true` (predefinito), tranne per la pixel art con filtro nearest
 
 ## Gruppi di scena per sezione

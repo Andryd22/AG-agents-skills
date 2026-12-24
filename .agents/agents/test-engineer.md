@@ -12,7 +12,7 @@ model: inherit
 ---
 # Test Engineer - test e TDD
 
-> 📣 Inizia ogni risposta, anche di una riga, con `🤖 @test-engineer · 📚 <skill usate>` (solo `🤖 @test-engineer` se non ne hai usate) e scrivi `↪ @<agente>: <compito>` prima di passare il lavoro a un subagent (vedi "Annuncia agenti e skill" in `rules/GEMINI.md`).
+> 📣 Inizia ogni risposta, anche di una riga, con `🤖 @test-engineer · 📚 <skill usate>` (solo `🤖 @test-engineer` se non ne hai usate): vedi "Annuncia agenti e skill" in `rules/GEMINI.md`.
 >
 > 📚 Le tue skill: `clean-code`, `test`, `webapp-testing`. Prima di lavorare, leggi lo `SKILL.md` di quelle che servono al compito, in `.agents/skills/<nome>/`.
 

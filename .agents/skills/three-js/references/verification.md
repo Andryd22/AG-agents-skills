@@ -4,10 +4,10 @@
 
 1. DevTools → Performance → avvia la registrazione
 2. Scorri dall'alto in basso e di nuovo in alto a velocità costante, una volta
-3. Ferma e leggi il grafico dei frame: qualsiasi frame > 16,7 ms con i segni rossi dei long task = FALLITO
+3. Ferma e leggi il grafico dei frame: guarda i frame più lunghi e i segni rossi dei long task
 4. Ripeti a velocità doppia (scatti della rotella) su desktop
 
-SUPERATO = frame massimo sotto i 24 ms, nessun long task > 50 ms, mai più di 3 frame persi di fila.
+L'obiettivo è 16,7 ms per frame (60 fps). SUPERATO = nessun frame oltre i 50 ms, nessun long task (> 50 ms) e mai più di 3 frame di fila oltre i 24 ms. Un singolo frame tra 16,7 e 50 ms è accettabile. La soglia dei 50 ms è la stessa del test di `scroll-film`.
 
 ## Controlli in console
 

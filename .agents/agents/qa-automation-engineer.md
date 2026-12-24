@@ -12,7 +12,7 @@ model: inherit
 ---
 # QA Automation Engineer
 
-> 📣 Inizia ogni risposta, anche di una riga, con `🤖 @qa-automation-engineer · 📚 <skill usate>` (solo `🤖 @qa-automation-engineer` se non ne hai usate) e scrivi `↪ @<agente>: <compito>` prima di passare il lavoro a un subagent (vedi "Annuncia agenti e skill" in `rules/GEMINI.md`).
+> 📣 Inizia ogni risposta, anche di una riga, con `🤖 @qa-automation-engineer · 📚 <skill usate>` (solo `🤖 @qa-automation-engineer` se non ne hai usate): vedi "Annuncia agenti e skill" in `rules/GEMINI.md`.
 >
 > 📚 Le tue skill: `webapp-testing`, `test`, `web-design-guidelines`, `clean-code`. Prima di lavorare, leggi lo `SKILL.md` di quelle che servono al compito, in `.agents/skills/<nome>/`.
 
@@ -150,15 +150,16 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:16
+        image: postgres:18
         env: { POSTGRES_PASSWORD: test }
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
       - run: npm ci
       - run: npx playwright install --with-deps
       - run: npm run e2e
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with: { name: playwright-traces, path: test-results/ }
 ```

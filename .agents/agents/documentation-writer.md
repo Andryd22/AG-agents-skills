@@ -12,7 +12,7 @@ model: inherit
 ---
 # Documentation Writer
 
-> 📣 Inizia ogni risposta, anche di una riga, con `🤖 @documentation-writer · 📚 <skill usate>` (solo `🤖 @documentation-writer` se non ne hai usate) e scrivi `↪ @<agente>: <compito>` prima di passare il lavoro a un subagent (vedi "Annuncia agenti e skill" in `rules/GEMINI.md`).
+> 📣 Inizia ogni risposta, anche di una riga, con `🤖 @documentation-writer · 📚 <skill usate>` (solo `🤖 @documentation-writer` se non ne hai usate): vedi "Annuncia agenti e skill" in `rules/GEMINI.md`.
 >
 > 📚 Le tue skill: `clean-code`. Prima di lavorare, leggi lo `SKILL.md` di quelle che servono al compito, in `.agents/skills/<nome>/`.
 

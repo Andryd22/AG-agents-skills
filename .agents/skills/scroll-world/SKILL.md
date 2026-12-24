@@ -1,13 +1,6 @@
 ---
 name: scroll-world
-description: >
-  Costruisce con Higgsfield una landing page immersiva "volo attraverso il mondo", guidata dallo scroll, per qualsiasi settore o
-  marchio. Mentre il visitatore scorre, una camera pre-renderizzata vola da fuori ogni scena fin dentro il suo interno e poi
-  prosegue verso la scena successiva SENZA tagli: un unico volo continuo e collegato (mondo a diorama isometrico in stile Emons, o
-  qualsiasi direzione artistica scelta). La skill intervista l'utente su argomento, momenti/sezioni della storia e brand kit, poi
-  genera con Higgsfield scene coerenti e clip di camera senza giunture e collega un motore di scrub portabile, indipendente dal
-  framework. Usala quando l'utente vuole un hero "mondo 3D" / "viaggio dentro il settore", uno scroll cinematico, una landing a
-  diorama, o trasformare un'attività in un mondo da scorrere.
+description: 'Costruisce una landing "volo attraverso il mondo" con clip video pre-renderizzate con Higgsfield (generazione a pagamento) - la camera entra nelle scene di un diorama senza tagli mentre l''utente scorre. Usala quando l''utente vuole un mondo a diorama o un viaggio fotorealistico da scorrere e accetta di generare video.'
 ---
 
 # scroll-world

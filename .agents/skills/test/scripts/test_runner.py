@@ -23,7 +23,7 @@ from pathlib import Path
 # Codifica della console di Windows
 try:
     sys.stdout.reconfigure(encoding='utf-8', errors='replace')
-except:
+except AttributeError:
     pass
 
 
@@ -46,6 +46,9 @@ def detect_test_framework(project_path: Path) -> dict:
             deps = {**pkg.get("dependencies", {}), **pkg.get("devDependencies", {})}
             
             # C'è uno script "test"?
+            # Il segnaposto creato da "npm init" non è un test
+            if "no test specified" in scripts.get("test", ""):
+                scripts = {k: v for k, v in scripts.items() if k != "test"}
             if "test" in scripts:
                 result["framework"] = "npm test"
                 result["cmd"] = ["npm", "test"]

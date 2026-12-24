@@ -7,7 +7,7 @@
 
 ## Panoramica
 
-Questa sezione contiene **9 regole** dedicate alle prestazioni del rendering.
+Questa sezione contiene **11 regole** dedicate alle prestazioni del rendering.
 
 ---
 
@@ -432,3 +432,70 @@ function SearchResults() {
 - **Gestione delle interruzioni**: gli aggiornamenti in transizione vengono interrotti da quelli urgenti (per es. la digitazione); le richieste già partite però non vengono annullate, quindi se serve gestisci le risposte che arrivano fuori ordine
 
 Riferimento: [useTransition](https://react.dev/reference/react/useTransition)
+
+---
+
+## Regola 6.10: Usa i resource hint di React DOM
+
+**Impatto:** ALTO  
+**Tag:** rendering, preload, preconnect, prefetch  
+
+React DOM ha delle funzioni per dire in anticipo al browser quali risorse serviranno. Nei Server Component partono prima ancora che il client riceva tutto l'HTML.
+
+| API | Quando |
+| --- | --- |
+| `prefetchDNS` | Domini di terze parti a cui ti collegherai più avanti |
+| `preconnect` | API o CDN da cui scaricherai subito |
+| `preload` | Risorse critiche della pagina corrente (font, immagine principale) |
+| `preloadModule` | Moduli JS della prossima navigazione probabile |
+| `preinit` | Fogli di stile o script da applicare subito |
+| `preinitModule` | Moduli ES da eseguire subito |
+
+```tsx
+import { preconnect, preload } from 'react-dom'
+
+export default function RootLayout({ children }) {
+  preconnect('https://api.example.com')
+  preload('/fonts/brand.woff2', { as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' })
+
+  return (
+    <html lang="it">
+      <body>{children}</body>
+    </html>
+  )
+}
+```
+
+Usali per poche risorse davvero critiche: se tutto è prioritario, niente lo è. In Next.js `next/font` e `next/image` ne gestiscono già una parte.
+
+Riferimento: [React DOM Resource Preloading APIs](https://react.dev/reference/react-dom#resource-preloading-apis)
+
+---
+
+## Regola 6.11: Usa defer o async nei tag script
+
+**Impatto:** ALTO  
+**Tag:** rendering, script, defer, async  
+
+Un `<script src>` senza `defer` né `async` blocca la lettura dell'HTML mentre si scarica e si esegue.
+
+- **`defer`**: scarica in parallelo, esegue dopo la lettura dell'HTML, mantiene l'ordine. Per gli script che usano il DOM o altri script.
+- **`async`**: scarica in parallelo, esegue appena pronto, senza un ordine garantito. Per gli script indipendenti, come le statistiche.
+
+**Sbagliato (blocca il rendering):**
+
+```tsx
+<script src="https://example.com/analytics.js" />
+<script src="/js/utils.js" />
+```
+
+**Corretto:**
+
+```tsx
+<script src="https://example.com/analytics.js" async />
+<script src="/js/utils.js" defer />
+```
+
+In Next.js usa `next/script`: `strategy="afterInteractive"` (predefinita) o `"lazyOnload"`; `"beforeInteractive"` solo nel layout radice e solo per script che servono prima di tutto il resto.
+
+Riferimento: [MDN, script defer](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/script#defer)

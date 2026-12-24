@@ -7,7 +7,7 @@
 
 ## Panoramica
 
-Questa sezione contiene **5 regole** per ottimizzare la dimensione del bundle.
+Questa sezione contiene **6 regole** per ottimizzare la dimensione del bundle.
 
 ---
 
@@ -239,3 +239,45 @@ function FlagsProvider({ children, flags }: Props) {
 ```
 
 Il controllo `typeof window !== 'undefined'` evita che i moduli precaricati finiscano nel bundle per l'SSR, riducendo il bundle del server e velocizzando la build.
+
+---
+
+## Regola 2.6: Preferisci percorsi analizzabili staticamente
+
+**Impatto:** ALTO  
+**Tag:** bundle, nextjs, vite, webpack, rollup, esbuild, path  
+
+Gli strumenti di build lavorano meglio quando i percorsi di import e di file sono evidenti a tempo di build. Se il percorso vero sta in una variabile, lo strumento include troppi file, avvisa che non riesce ad analizzare l'import o allarga il file tracing. Il costo: bundle del server più grandi, build più lente, cold start peggiori.
+
+**Sbagliato (il bundler non sa cosa può essere importato):**
+
+```ts
+const PAGE_MODULES = {
+  home: './pages/home',
+  settings: './pages/settings',
+} as const
+
+const Page = await import(PAGE_MODULES[pageName])
+```
+
+**Corretto (mappa esplicita dei moduli ammessi):**
+
+```ts
+const PAGE_MODULES = {
+  home: () => import('./pages/home'),
+  settings: () => import('./pages/settings'),
+} as const
+
+const Page = await PAGE_MODULES[pageName]()
+```
+
+Lo stesso vale per i file letti sul server. In Next.js `path.join(process.cwd(), someVar)` può allargare i file tracciati:
+
+```ts
+const baseDir =
+  kind === ContentKind.Blog
+    ? path.join(process.cwd(), 'content/blog')
+    : path.join(process.cwd(), 'content/docs')
+```
+
+Riferimento: [Next.js output](https://nextjs.org/docs/app/api-reference/config/next-config-js/output)

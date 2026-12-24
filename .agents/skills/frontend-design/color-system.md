@@ -109,7 +109,7 @@
 | **Verde** | Crescita, natura, successo | Se abusato può annoiare |
 | **Rosso** | Passione, urgenza, energia | Molto eccitante, usalo con parsimonia |
 | **Arancio** | Calore, cordialità, creatività | Se troppo saturo può sembrare economico |
-| **Viola** | ⚠️ **VIETATO**: l'AI lo usa fin troppo! | Usa invece verde petrolio scuro, bordeaux o smeraldo |
+| **Viola** | Creatività, immaginazione, lusso | Molto usato nelle UI generate: sceglilo per il brand, non per abitudine |
 | **Giallo** | Ottimismo, attenzione, allegria | Poco leggibile, usalo come accento |
 | **Nero** | Eleganza, potere, modernità | Può risultare pesante |
 | **Bianco** | Pulizia, minimalismo, apertura | Può sembrare asettico |
@@ -119,7 +119,7 @@
 1. **Qual è il settore?** → Restringi a 2-3 famiglie di tonalità
 2. **Qual è l'emozione?** → Scegli la tonalità primaria
 3. **Che contrasto?** → Decidi tra light e dark mode
-4. **CHIEDI ALL'UTENTE** → Conferma prima di procedere
+4. **Mostra la scelta all'utente** → Se il brand non la decide già
 
 ---
 
@@ -285,13 +285,12 @@ Livello 3 (popup)   → Lo scuro più chiaro
 
 Prima di confermare qualsiasi scelta di colore, verifica:
 
-- [ ] **Hai chiesto la preferenza dell'utente?** (se non è specificata)
+- [ ] **Rispetta il brand e le preferenze dell'utente?**
 - [ ] **È adatta al contesto del progetto?** (settore, pubblico)
 - [ ] **Rispetta la regola 60-30-10?** (distribuzione corretta)
 - [ ] **È conforme alle WCAG?** (contrasto verificato)
 - [ ] **Funziona in entrambe le modalità?** (se serve la dark mode)
-- [ ] **NON è la tua scelta predefinita/preferita?** (verifica la varietà)
-- [ ] **È diversa dall'ultimo progetto?** (evita le ripetizioni)
+- [ ] **Sai dire perché proprio questa palette per questo progetto?**
 
 ---
 
@@ -300,21 +299,20 @@ Prima di confermare qualsiasi scelta di colore, verifica:
 ### ❌ NON FARE
 
 - Copiare gli stessi codici hex in ogni progetto
-- Ripiegare sul viola (tendenza tipica dell'AI)
+- Ripiegare sul viola o sul blu senza un motivo legato al progetto
 - Ripiegare su dark mode + neon (tendenza tipica dell'AI)
-- Usare sfondi nero puro (#000000)
-- Usare testo bianco puro (#FFFFFF) su sfondo scuro
+- Abbinare nero puro e bianco puro per testi lunghi, che affaticano la lettura
 - Ignorare il settore dell'utente
-- Saltare la domanda sulle preferenze dell'utente
+- Ignorare i colori del brand
 
 ### ✅ FAI
 
 - Genera una palette nuova per ogni progetto
-- Chiedi all'utente le sue preferenze di colore
+- Usa le preferenze di colore dell'utente; chiedile se mancano e contano
 - Tieni conto di settore e pubblico
 - Usa l'HSL per manipolare i colori con flessibilità
 - Verifica contrasto e accessibilità
-- Proponi opzioni light E dark
+- Progetta light e dark insieme, se servono entrambe
 
 ---
 

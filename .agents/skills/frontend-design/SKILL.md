@@ -6,68 +6,57 @@ description: Pensiero progettuale e scelte di design per le UI web. Usala quando
 # Design system per il frontend
 
 > **Filosofia:** ogni pixel ha uno scopo. La sobrietà è lusso. Le decisioni le guida la psicologia dell'utente.
-> **Principio chiave:** PENSA, non memorizzare. CHIEDI, non dare per scontato.
+> **Priorità:** richiesta dell'utente e brand → accessibilità → design già presente → preferenze di questa skill.
 
 ---
 
-## 🎯 Regola di lettura selettiva (OBBLIGATORIA)
+## 🎯 Lettura selettiva
 
-**Leggi sempre i file OBBLIGATORI, quelli FACOLTATIVI solo se servono:**
+Qui sotto c'è quello che basta per la maggior parte dei lavori. Apri un file di riferimento solo quando serve:
 
-| File | Stato | Quando leggerlo |
-| --- | --- | --- |
-| [ux-psychology.md](ux-psychology.md) | 🔴 **OBBLIGATORIO** | Sempre, per primo! |
-| [color-system.md](color-system.md) | ⚪ Facoltativo | Scelte di colori e palette |
-| [typography-system.md](typography-system.md) | ⚪ Facoltativo | Scelta e abbinamento dei font |
-| [visual-effects.md](visual-effects.md) | ⚪ Facoltativo | Glassmorphism, ombre, gradienti |
-| [animation-guide.md](animation-guide.md) | ⚪ Facoltativo | Quando servono animazioni |
-| [motion-graphics.md](motion-graphics.md) | ⚪ Facoltativo | Lottie, GSAP, 3D |
-| [decision-trees.md](decision-trees.md) | ⚪ Facoltativo | Template per contesto |
+| File | Quando leggerlo |
+| --- | --- |
+| [ux-psychology.md](ux-psychology.md) | Flussi con molte scelte, form lunghi, onboarding, pagine che devono convincere |
+| [color-system.md](color-system.md) | Scelte di colori e palette |
+| [typography-system.md](typography-system.md) | Scelta e abbinamento dei font |
+| [visual-effects.md](visual-effects.md) | Glassmorphism, ombre, gradienti |
+| [animation-guide.md](animation-guide.md) | Quando servono animazioni |
+| [motion-graphics.md](motion-graphics.md) | Lottie, GSAP, 3D |
+| [decision-trees.md](decision-trees.md) | Template per contesto |
 
-> 🔴 **ux-psychology.md = LEGGILO SEMPRE. Gli altri = solo se pertinenti.**
+Per idee concrete di palette, coppie di font e stili divisi per settore c'è il database di [ui-ux-pro-max](../ui-ux-pro-max/SKILL.md): le sue proposte sono spunti, da adattare al brand e a queste priorità.
 
 ---
 
 ## 🔧 Script da eseguire
 
-**Eseguili per gli audit (non leggerli, lanciali e basta):**
+Falliscono solo per difetti certi; gli avvisi vanno valutati nel contesto:
 
 | Script | A cosa serve | Uso |
 | --- | --- | --- |
-| `scripts/ux_audit.py` | Audit di psicologia UX e accessibilità | `python .agents/skills/frontend-design/scripts/ux_audit.py <cartella_progetto>` |
-| `scripts/accessibility_checker.py` | Audit WCAG di HTML/JSX/TSX | `python .agents/skills/frontend-design/scripts/accessibility_checker.py <cartella_progetto>` |
+| `scripts/ux_audit.py` | Focus, immagini, movimento, struttura, coerenza dello stile | `python .agents/skills/frontend-design/scripts/ux_audit.py <cartella_progetto>` |
+| `scripts/accessibility_checker.py` | Accessibilità di HTML/JSX/TSX/Vue/Svelte leggibile dal codice | `python .agents/skills/frontend-design/scripts/accessibility_checker.py <cartella_progetto>` |
 
 ---
 
-## ⚠️ CRITICO: CHIEDI PRIMA DI DARE PER SCONTATO (OBBLIGATORIO)
+## Quando chiedere e cosa evitare
 
-> **FERMATI! Se la richiesta dell'utente è aperta, NON ripiegare sulle tue scelte preferite.**
+Se la richiesta lascia aperte scelte che cambiano il risultato (brand, colore, stile, pubblico) e i file non rispondono, fai **una sola tornata di domande, al massimo 3**, con delle proposte pronte. Altrimenti dichiara la tua direzione e procedi.
 
-### Se la richiesta dell'utente è vaga, CHIEDI
+### Scelte di ripiego da riconoscere
 
-**Colore non indicato?** Chiedi:
-> "Che palette di colori preferisci? (blu/verde/arancio/neutra/altro?)"
+Sono soluzioni legittime che compaiono in quasi ogni UI generata. Usale quando hanno un motivo in questo progetto; se le stai scegliendo per abitudine, valuta l'alternativa.
 
-**Stile non indicato?** Chiedi:
-> "Che stile cerchi? (minimal/deciso/retrò/futuristico/organico?)"
-
-**Layout non indicato?** Chiedi:
-> "Hai una preferenza per il layout? (colonna singola/griglia/asimmetrico/a tutta larghezza?)"
-
-### ⛔ TENDENZE PREDEFINITE DA EVITARE (NIENTE PORTO SICURO)
-
-| Tendenza predefinita dell'AI | Perché è un problema | Pensa invece |
+| Scelta frequente | Ha senso quando | Alternativa da valutare |
 | --- | --- | --- |
-| **Bento grid (cliché moderno)** | Compare in ogni design fatto dall'AI | Perché questo contenuto HA BISOGNO di una griglia? |
-| **Hero diviso (sinistra/destra)** | Prevedibile e noioso | Perché non una tipografia enorme o una narrazione verticale? |
-| **Gradienti mesh/aurora** | Il "nuovo" sfondo pigro | Qual è un abbinamento di colori radicale? |
-| **Glassmorphism** | L'idea di "premium" dell'AI | Perché non un flat pieno e ad alto contrasto? |
-| **Ciano scuro / blu fintech** | Il porto sicuro dopo il divieto del viola | Perché non rosso, nero o verde neon? |
-| **"Orchestrare / Potenziare"** | Copy scritto dall'AI | Come lo direbbe una persona? |
-| Sfondo scuro + bagliore neon | Abusato, "look da AI" | Di cosa ha BISOGNO davvero il BRAND? |
-| **Tutto arrotondato** | Generico, sicuro | Dove posso usare spigoli vivi, brutalisti? |
-
-> 🔴 **"Ogni struttura 'sicura' che scegli ti avvicina di un passo a un template generico. RISCHIA."**
+| Bento grid | I contenuti sono diversi tra loro e di peso diverso | Elenco, tabella, racconto verticale |
+| Hero diviso in due | L'immagine del prodotto conta quanto il testo | Tipografia grande, immagine a tutta larghezza |
+| Gradienti mesh/aurora | Fanno parte dell'identità del brand | Colore pieno, fotografia, texture |
+| Glassmorphism | Un pannello sta sopra contenuti in movimento | Superficie piena con bordo |
+| Viola/indaco, blu "tech" | Lo chiede il brand o l'utente | Una tonalità ricavata da settore e contenuti |
+| Sfondo scuro con bagliore neon | Giochi, musica, strumenti usati al buio | Tema chiaro, o scuro senza bagliori |
+| Angoli molto arrotondati ovunque | Tono amichevole e giocoso | Raggi diversi secondo la funzione |
+| "Potenzia", "Rivoluziona" nei testi | Mai | La frase che userebbe una persona |
 
 ---
 
@@ -186,7 +175,7 @@ Tutte le spaziature e le dimensioni in multipli di 8:
 1. **Qual è il settore?** (restringe le opzioni)
 2. **Qual è l'emozione?** (sceglie il primario)
 3. **Light o dark mode?** (definisce la base)
-4. **CHIEDI ALL'UTENTE** se non è specificato
+4. **Proponi** due o tre direzioni se non è specificato e la scelta pesa sul risultato
 
 Per la teoria del colore nel dettaglio: [color-system.md](color-system.md)
 
@@ -232,7 +221,7 @@ Proprietà chiave:
 ├── Sfondo semitrasparente
 ├── Sfocatura dello sfondo (backdrop blur)
 ├── Bordo sottile per definire la forma
-└── ⚠️ **ATTENZIONE:** il glassmorphism standard blu/bianco è un cliché moderno. Usalo in modo radicale o non usarlo.
+└── ⚠️ Ha senso sopra contenuti che si muovono (barre, pannelli). Controlla il contrasto del testo e il costo del blur su mobile.
 ```
 
 ### Gerarchia delle ombre
@@ -252,8 +241,7 @@ Gradienti armoniosi:
 ├── Colori adiacenti sulla ruota (analoghi)
 ├── OPPURE stessa tonalità, luminosità diversa
 ├── Evita coppie complementari stridenti
-├── 🚫 **NIENTE gradienti mesh/aurora** (blob fluttuanti)
-└── CAMBIA radicalmente da un progetto all'altro
+└── Mesh/aurora: solo se fanno parte dell'identità, non come sfondo di riempimento
 ```
 
 Per la guida completa agli effetti: [visual-effects.md](visual-effects.md)
@@ -334,11 +322,11 @@ Per i pattern di animazione: [animation-guide.md](animation-guide.md), per quell
 
 - **Stessi colori in ogni progetto**
 - **Scuro + neon come default**
-- **Viola/violetto ovunque (DIVIETO DEL VIOLA ✅)**
-- **Bento grid per landing page semplici**
-- **Gradienti mesh ed effetti glow**
+- **Viola/indaco scelto per abitudine** e non per il brand
+- **Bento grid senza contenuti che la giustifichino**
+- **Gradienti mesh ed effetti glow messi per riempire**
 - **Stessa struttura di layout / clone di Vercel**
-- **Non chiedere le preferenze all'utente**
+- **Ignorare le preferenze già espresse dall'utente**
 
 ### ❌ Dark pattern (non etici)
 
@@ -365,7 +353,7 @@ Per OGNI attività di design:
 
 3. DIREZIONE STILISTICA
    └── Cosa è adatto al contesto?
-   └── Se non è chiaro → CHIEDI (niente default!)
+   └── Se non è chiaro → proponi alternative e il motivo
 
 4. ESECUZIONE
    └── Applica i principi qui sopra
@@ -415,7 +403,7 @@ Dopo aver implementato il design, esegui l'audit:
 
 ---
 
-> **Ricorda:** il design è PENSARE, non copiare. Ogni progetto merita una riflessione nuova, basata sul suo contesto e sui suoi utenti. **Evita il porto sicuro del SaaS moderno!**
+> **Ricorda:** il design è PENSARE, non copiare. Ogni progetto merita una riflessione nuova, basata sul suo contesto e sui suoi utenti.
 
 ---
 

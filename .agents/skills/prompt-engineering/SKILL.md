@@ -1,6 +1,6 @@
 ---
 name: prompt-engineering
-description: Progettazione di prompt per LLM, architettura RAG e schemi di integrazione dell'AI. Template di prompt, few-shot, chain-of-thought, strategie di embedding e pipeline di retrieval.
+description: Prompt per LLM, output strutturato, uso di strumenti, architettura RAG ed embedding. Usala quando scrivi o migliori un prompt, integri un LLM in un'applicazione o costruisci una pipeline di retrieval.
 ---
 
 # Prompt engineering e RAG
@@ -33,28 +33,26 @@ Ragioniamo passo per passo:
 Risposta: 156
 ```
 
-### Output strutturato (modalità JSON)
+### Output strutturato
 
-```typescript
-const prompt = `
-Estrai dal testo qui sotto:
-- Nome dell'azienda
-- Ruolo
-- Fascia di stipendio (min/max)
-- Modalità di lavoro (remote/hybrid/onsite)
+Se l'API lo permette, passa uno **schema JSON** (structured output) invece di chiedere "rispondi in JSON" nel prompt: il modello è vincolato a quella forma. Lo schema garantisce la struttura, non che i valori siano giusti: validali comunque.
 
-Rispondi solo in JSON:
-Testo: "Acme Corp cerca un Senior Engineer, 120K-160K €, completamente da remoto."
-`;
+```python
+from pydantic import BaseModel
+from typing import Literal
 
-// Output atteso:
-{
-  "company": "Acme Corp",
-  "title": "Senior Engineer",
-  "salary": { "min": 120000, "max": 160000 },
-  "remote": "remote"
-}
+class JobPosting(BaseModel):
+    company: str
+    title: str
+    salary_min: int | None      # None quando il testo non lo dice, così il modello non inventa
+    salary_max: int | None
+    work_mode: Literal["remote", "hybrid", "onsite"] | None
+
+schema = JobPosting.model_json_schema()             # da passare all'API del fornitore
+posting = JobPosting.model_validate_json(response)  # solleva un errore se non torna
 ```
+
+Senza supporto agli schemi: descrivi i campi nel prompt, mostra un esempio, valida la risposta e riprova una volta passando l'errore al modello.
 
 ## Architettura RAG
 
@@ -118,12 +116,14 @@ tools = [{
 }]
 ```
 
+La forma esatta cambia con il fornitore. Per dare gli stessi strumenti a più client (editor, app, agenti) esponili con un server **MCP** (Model Context Protocol) invece di riscriverli per ognuno. In ogni caso: descrizioni che dicono quando usare lo strumento, argomenti validati, conferma dell'utente per le azioni che cambiano o cancellano qualcosa.
+
 ## Protezioni
 
 | Rischio | Contromisura |
 | --- | --- |
 | Allucinazioni | Ancorare ai documenti recuperati, citare le fonti |
-| Prompt injection | Ripulire l'input, validare l'output strutturato |
+| Prompt injection | Trattare documenti e pagine web come dati, non come istruzioni; strumenti con i permessi minimi; conferma per le azioni rischiose. Il filtro dell'input da solo non basta |
 | Fuga di dati | Mai fare embedding di dati personali, filtrare prima di indicizzare |
 | Amplificazione dei bias | Esempi few-shot vari, controlli sull'output |
 | Esplosione dei costi in token | Cache degli embedding, chiamate API in batch |
@@ -132,7 +132,7 @@ tools = [{
 
 | ❌ Da non fare | ✅ Da fare |
 | --- | --- |
-| Un solo passo per compiti complessi | Chain-of-thought o tree-of-thought |
+| Un solo passo per compiti complessi | Passi separati e verificabili; con i modelli che ragionano da soli basta descrivere obiettivo e vincoli |
 | `max_tokens` troppo basso | Abbastanza alto per un output completo |
 | Indicizzare tutto come un solo chunk | Chunk per unità semantiche con sovrapposizione |
 | Ricalcolare gli embedding a ogni query | Cache degli embedding, aggiornamenti incrementali |

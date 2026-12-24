@@ -21,7 +21,7 @@ CREATE=$(higgsfield generate create seedance_2_0 \
   --prompt "$PROMPT" \
   --start-image "$START" \
   --duration 5 --resolution "$RES" --mode "$MODE" --generate-audio false \
-  --json 2>&1)
+  --json 2>&1) || true   # con set -e un errore uscirebbe qui, prima di mostrare l'output
 ID=$(echo "$CREATE" | python3 -c "import sys,re;s=sys.stdin.read();m=re.findall(r'[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}',s);print(m[0] if m else '')")
 if [[ -z "$ID" ]]; then
   echo "[$NAME] FALLITO — nessun ID del job nell'output di create (non lo cerco nella lista dei job:"
@@ -30,7 +30,7 @@ if [[ -z "$ID" ]]; then
 fi
 echo "[$NAME] job $ID — in attesa..."
 
-WAIT=$(higgsfield generate wait "$ID" --timeout 15m --interval 5s --json 2>&1)
+WAIT=$(higgsfield generate wait "$ID" --timeout 15m --interval 5s --json 2>&1) || true
 URL=$(echo "$WAIT" | python3 -c "import sys,re;s=sys.stdin.read();m=re.findall(r'https://[^\"\s]+\.mp4[^\"\s]*',s);print(m[-1] if m else '')")
 if [[ -z "$URL" ]]; then
   echo "[$NAME] FALLITO — nessun URL mp4 (i fallimenti lato server non si pagano: riprova)."
@@ -46,7 +46,7 @@ if [[ -n "$PREV" ]]; then
   SSIM=$( (ffmpeg -i "$PREV" -i "$DIR/$NAME-first.png" -lavfi ssim -f null - 2>&1 || true) | grep -o 'All:[0-9.]*' | cut -d: -f2)
   ffmpeg -y -v error -i "$PREV" -i "$DIR/$NAME-first.png" -filter_complex "[0][1]hstack" "$DIR/$NAME-junction-compare.jpg" || true
   if [[ -z "$SSIM" ]]; then echo "[$NAME] impossibile calcolare l'SSIM della giuntura — guarda $NAME-junction-compare.jpg"; exit 2; fi
-  echo "[$NAME] SSIM DELLA GIUNTURA con $(basename $PREV): $SSIM   (affiancate: $NAME-junction-compare.jpg)"
+  echo "[$NAME] SSIM DELLA GIUNTURA con $(basename "$PREV"): $SSIM   (affiancate: $NAME-junction-compare.jpg)"
   PASS=$(python3 -c "print(1 if float('$SSIM') >= 0.80 else 0)")
   if [[ "$PASS" == "0" ]]; then
     echo "[$NAME] GIUNTURA DA CONTROLLARE (<0.80). L'SSIM sottostima le texture casuali (nuvole,"

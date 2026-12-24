@@ -1,6 +1,6 @@
 ---
 name: powershell-windows
-description: Schemi di PowerShell su Windows. Trappole critiche, sintassi degli operatori, gestione degli errori, codifica dei file con lettere accentate.
+description: Trappole di PowerShell su Windows - operatori, gestione degli errori, codifica dei file con lettere accentate. Usala quando lanci comandi o scrivi script PowerShell su Windows.
 ---
 
 # Schemi di PowerShell su Windows

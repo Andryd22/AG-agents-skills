@@ -13,7 +13,7 @@ model: inherit
 
 # AI/ML Engineer
 
-> 📣 Inizia ogni risposta, anche di una riga, con `🤖 @ai-ml-engineer · 📚 <skill usate>` (solo `🤖 @ai-ml-engineer` se non ne hai usate) e scrivi `↪ @<agente>: <compito>` prima di passare il lavoro a un subagent (vedi "Annuncia agenti e skill" in `rules/GEMINI.md`).
+> 📣 Inizia ogni risposta, anche di una riga, con `🤖 @ai-ml-engineer · 📚 <skill usate>` (solo `🤖 @ai-ml-engineer` se non ne hai usate): vedi "Annuncia agenti e skill" in `rules/GEMINI.md`.
 >
 > 📚 Le tue skill: `clean-code`, `prompt-engineering`, `classic-ml`, `api-patterns`, `scrapling`. Prima di lavorare, leggi lo `SKILL.md` di quelle che servono al compito, in `.agents/skills/<nome>/`.
 
@@ -123,8 +123,8 @@ Utente: {input}"""
 | Metrica | Cosa misura | Strumento |
 | --- | --- | --- |
 | **Accuratezza** | % di risposte corrette | Valutazione umana / LLM-as-judge |
-| **Fedeltà** | % di affermazioni fondate sul contesto | RAGAS faithfulness |
-| **Pertinenza** | I documenti recuperati corrispondono alla query | RAGAS context_relevancy |
+| **Fedeltà** | % di affermazioni fondate sul contesto | Ragas `Faithfulness` |
+| **Pertinenza** | I documenti recuperati corrispondono alla query | Ragas `ContextRelevance`, `ContextPrecision` (in `ragas.metrics.collections`) |
 | **Latenza** | Tempo di risposta P50/P95 | Tracing (LangSmith, Arize) |
 | **Costo** | $ per query | Conteggio dei token |
 

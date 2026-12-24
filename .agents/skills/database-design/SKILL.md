@@ -1,6 +1,6 @@
 ---
 name: database-design
-description: Principi di progettazione dei database e come decidere. Progettazione dello schema, strategia degli indici, scelta dell'ORM, database serverless, migrazioni e ottimizzazione delle query.
+description: Progettazione dei database - schema, indici, scelta dell'ORM, database serverless, migrazioni, ottimizzazione delle query. Usala quando crei o cambi uno schema, scrivi una migrazione o una query è lenta.
 ---
 
 # Progettazione dei database

@@ -1,183 +1,120 @@
 #!/usr/bin/env python3
 """
-Accessibility Checker - audit di conformità WCAG
-Cerca problemi di accessibilità nei file HTML/JSX/TSX.
+Accessibility Checker - audit statico di accessibilità su HTML/JSX/TSX/Vue/Svelte
 
 Uso:
-    python accessibility_checker.py <cartella_progetto>
+    python accessibility_checker.py <cartella_progetto | file>
 
-Controlla:
-    - Label dei form e testo accessibile dei pulsanti (aria-label)
-    - Attributi ARIA e role="button"
-    - Attributo lang e skip link
-    - Navigazione da tastiera (onKeyDown, tabIndex)
-    - Media in autoplay
+ERRORI (fanno fallire il controllo): problemi certi, leggibili dal codice.
+    - immagini senza attributo alt
+    - pagina HTML senza lang
+    - campi di un form senza alcun nome accessibile
+    - pulsanti vuoti
+    - role="button" non raggiungibile da tastiera
+    - zoom disattivato nel viewport
+
+AVVISI (non fanno fallire): da valutare nel contesto.
+    - onClick su elementi non interattivi, tabindex positivo, autoplay con audio, campo con il solo placeholder
+
+Un esito positivo non certifica la conformità WCAG: contrasto, ordine del focus
+e lettura con uno screen reader si provano nel browser.
 """
 
-import sys
 import json
 import re
+import sys
 from pathlib import Path
-from datetime import datetime
 
-# Codifica della console di Windows
-try:
-    sys.stdout.reconfigure(encoding='utf-8', errors='replace')
-except:
-    pass
+from markup import find_files, has, inside, line_of, spreads, strip_comments, tags
 
-
-def find_html_files(project_path: Path) -> list:
-    """Trova i file HTML/JSX/TSX (al massimo 50)."""
-    patterns = ['**/*.html', '**/*.jsx', '**/*.tsx']
-    skip_dirs = {'node_modules', '.next', 'dist', 'build', '.git', '.agent', '.agents', '.agents.backups'}
-    
-    files = []
-    for pattern in patterns:
-        for f in project_path.glob(pattern):
-            if not any(skip in f.parts for skip in skip_dirs):
-                files.append(f)
-    
-    return files[:50]
+EXTENSIONS = {'.html', '.jsx', '.tsx', '.vue', '.svelte'}
+NAMES = ('aria-label', 'aria-labelledby', 'title')
+NOT_FIELDS = re.compile(r'type=["\'{]*(hidden|submit|button|reset|image)', re.I)
 
 
-def check_accessibility(file_path: Path) -> list:
-    """Cerca problemi di accessibilità in un singolo file."""
-    issues = []
-    
+def check_file(path: Path) -> tuple:
+    """Restituisce (errori, avvisi) come liste di (riga, messaggio)."""
+    content = strip_comments(path.read_text(encoding='utf-8', errors='replace'))
+    errors, warnings = [], []
+
+    def add(target, position, message):
+        target.append((line_of(content, position), message))
+
+    for tag in tags(content, 'img'):
+        if not has(tag.attrs, 'alt') and not spreads(tag.attrs):
+            add(errors, tag.start, 'Immagine senza alt (alt="" se è decorativa)')
+
+    for tag in tags(content, 'html'):
+        if not has(tag.attrs, 'lang') and not spreads(tag.attrs):
+            add(errors, tag.start, "Manca l'attributo lang su <html>")
+
+    for tag in tags(content, 'meta'):
+        if 'viewport' in tag.attrs and re.search(r'user-scalable\s*=\s*(no|0)|maximum-scale\s*=\s*1(\.0*)?\b', tag.attrs):
+            add(errors, tag.start, 'Il viewport disattiva lo zoom')
+
+    for tag in tags(content, 'input', 'select', 'textarea'):
+        if NOT_FIELDS.search(tag.attrs) or spreads(tag.attrs) or has(tag.attrs, *NAMES):
+            continue
+        # Con un id la label può stare in un altro componente: non si può dire che manchi
+        if has(tag.attrs, 'id') or inside(content, tag.start, 'label'):
+            continue
+        if has(tag.attrs, 'placeholder'):
+            add(warnings, tag.start, f'<{tag.name}> con il solo placeholder: aggiungi una label')
+        else:
+            add(errors, tag.start, f'<{tag.name}> senza label né aria-label')
+
+    for tag in tags(content, 'button'):
+        if has(tag.attrs, *NAMES) or spreads(tag.attrs) or re.search(r'dangerouslySetInnerHTML|v-html|v-text|children=', tag.attrs):
+            continue
+        close = content.find('</button>', tag.end)
+        if tag.self_closing or (close >= 0 and not content[tag.end:close].strip()):
+            add(errors, tag.start, 'Pulsante vuoto, senza testo accessibile')
+
+    for tag in tags(content, 'div', 'span', 'li', 'p', 'section', 'article', 'td', 'tr', 'img'):
+        if spreads(tag.attrs):
+            continue
+        is_button = re.search(r'role=["\'{]+button', tag.attrs)
+        focusable = has(tag.attrs, 'tabindex')
+        if is_button and not focusable:
+            add(errors, tag.start, 'role="button" senza tabIndex: la tastiera non lo raggiunge (meglio <button>)')
+        elif has(tag.attrs, 'onclick', '@click', 'on:click') and not has(tag.attrs, 'onkeydown', 'onkeyup', '@keydown', '@keyup', 'on:keydown'):
+            add(warnings, tag.start, f'onClick su <{tag.name}> senza tastiera: usa <button> se è un comando')
+
+    for match in re.finditer(r'tabindex=["\'{]+([1-9]\d*)', content, re.I):
+        add(warnings, match.start(), f"tabIndex positivo ({match.group(1)}): altera l'ordine del focus")
+
+    for tag in tags(content, 'video', 'audio'):
+        if has(tag.attrs, 'autoplay') and not has(tag.attrs, 'muted'):
+            add(warnings, tag.start, f'<{tag.name}> in autoplay con audio')
+
+    return sorted(errors), sorted(warnings)
+
+
+def main() -> int:
     try:
-        content = file_path.read_text(encoding='utf-8', errors='ignore')
-        
-        # Input dei form senza label
-        inputs = re.findall(r'<input[^>]*>', content, re.IGNORECASE)
-        for inp in inputs:
-            if 'type="hidden"' not in inp.lower():
-                if 'aria-label' not in inp.lower() and 'id=' not in inp.lower():
-                    issues.append("Input senza label né aria-label")
-                    break
-        
-        # Pulsanti senza testo accessibile
-        buttons = re.findall(r'<button[^>]*>[^<]*</button>', content, re.IGNORECASE)
-        for btn in buttons:
-            # Il pulsante ha un testo o un aria-label?
-            if 'aria-label' not in btn.lower():
-                text = re.sub(r'<[^>]+>', '', btn)
-                if not text.strip():
-                    issues.append("Pulsante senza testo accessibile")
-                    break
-        
-        # Attributo lang mancante
-        if '<html' in content.lower() and 'lang=' not in content.lower():
-            issues.append("Manca l'attributo lang su <html>")
-        
-        # Skip link mancante
-        if '<main' in content.lower() or '<body' in content.lower():
-            if 'skip' not in content.lower() and '#main' not in content.lower():
-                issues.append("Valuta un link per saltare al contenuto principale (skip link)")
-        
-        # Gestori di click senza supporto da tastiera
-        onclick_count = content.lower().count('onclick=')
-        onkeydown_count = content.lower().count('onkeydown=') + content.lower().count('onkeyup=')
-        if onclick_count > 0 and onkeydown_count == 0:
-            issues.append("onClick senza gestore da tastiera (onKeyDown)")
-        
-        # tabIndex positivi (alterano l'ordine naturale del focus), anche nella forma JSX tabIndex={1}
-        if 'tabindex=' in content.lower():
-            positive_tabindex = re.findall(r'tabindex=["\'{]?([1-9]\d*)', content, re.IGNORECASE)
-            if positive_tabindex:
-                issues.append("Evita i valori positivi di tabIndex")
-        
-        # Media in autoplay
-        if 'autoplay' in content.lower():
-            if 'muted' not in content.lower():
-                issues.append("I media in autoplay devono partire senza audio (muted)")
-        
-        # Uso di role
-        if 'role="button"' in content.lower():
-            # I div con role="button" devono avere un tabindex
-            div_buttons = re.findall(r'<div[^>]*role="button"[^>]*>', content, re.IGNORECASE)
-            for div in div_buttons:
-                if 'tabindex' not in div.lower():
-                    issues.append("role='button' senza tabindex")
-                    break
-        
-    except Exception as e:
-        issues.append(f"Errore nella lettura del file: {str(e)[:50]}")
-    
-    return issues
+        sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+    except AttributeError:
+        pass
+    project = Path(sys.argv[1] if len(sys.argv) > 1 else '.').resolve()
+    if not project.exists():
+        print(json.dumps({'status': 'failed', 'message': 'Percorso inesistente'}))
+        return 1
+    root = project if project.is_dir() else project.parent
+    files = find_files(project, EXTENSIONS)
+    totals = {'ERRORE': 0, 'AVVISO': 0}
+    for path in files:
+        for label, items in zip(totals, check_file(path)):
+            totals[label] += len(items)
+            for line, message in items:
+                print(f'[{label}] {path.relative_to(root).as_posix()}:{line} {message}')
+    status = 'not_applicable' if not files else 'failed' if totals['ERRORE'] else 'passed'
+    message = 'Nessun file UI trovato' if not files else (
+        f"{len(files)} file, {totals['ERRORE']} errori, {totals['AVVISO']} avvisi; non certifica la conformità WCAG")
+    print(json.dumps({'script': 'accessibility_checker', 'status': status, 'files_checked': len(files),
+                      'errors': totals['ERRORE'], 'warnings': totals['AVVISO'], 'message': message},
+                     indent=2, ensure_ascii=False))
+    return 1 if status == 'failed' else 0
 
 
-def main():
-    project_path = Path(sys.argv[1] if len(sys.argv) > 1 else ".").resolve()
-    
-    print(f"\n{'='*60}")
-    print(f"[CONTROLLO ACCESSIBILITÀ] Audit di conformità WCAG")
-    print(f"{'='*60}")
-    print(f"Progetto: {project_path}")
-    print(f"Data e ora: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
-    print("-"*60)
-    
-    # Cerca i file HTML
-    files = find_html_files(project_path)
-    print(f"Trovati {len(files)} file HTML/JSX/TSX")
-    
-    if not files:
-        output = {
-            "script": "accessibility_checker",
-            "project": str(project_path),
-            "files_checked": 0,
-            "issues_found": 0,
-            "passed": None,
-            "status": "not_applicable",
-            "message": "Nessun file HTML/JSX/TSX trovato"
-        }
-        print(json.dumps(output, indent=2))
-        sys.exit(0)
-    
-    # Controlla ogni file
-    all_issues = []
-    
-    for f in files:
-        issues = check_accessibility(f)
-        if issues:
-            all_issues.append({
-                "file": str(f.name),
-                "issues": issues
-            })
-    
-    # Riepilogo
-    print("\n" + "="*60)
-    print("PROBLEMI DI ACCESSIBILITÀ")
-    print("="*60)
-    
-    if all_issues:
-        for item in all_issues[:10]:
-            print(f"\n{item['file']}:")
-            for issue in item["issues"]:
-                print(f"  - {issue}")
-        
-        if len(all_issues) > 10:
-            print(f"\n... e altri {len(all_issues) - 10} file con problemi")
-    else:
-        print("Nessun problema di accessibilità trovato!")
-    
-    total_issues = sum(len(item["issues"]) for item in all_issues)
-    passed = total_issues == 0
-    
-    output = {
-        "script": "accessibility_checker",
-        "project": str(project_path),
-        "files_checked": len(files),
-        "files_with_issues": len(all_issues),
-        "issues_found": total_issues,
-        "passed": passed,
-        "status": "passed" if passed else "failed"
-    }
-    
-    print("\n" + json.dumps(output, indent=2))
-    
-    sys.exit(0 if passed else 1)
-
-
-if __name__ == "__main__":
-    main()
+if __name__ == '__main__':
+    sys.exit(main())

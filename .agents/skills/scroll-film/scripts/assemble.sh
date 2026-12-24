@@ -30,7 +30,7 @@ ffmpeg -y -v error "${INPUTS[@]}" -filter_complex "$FILTER" -map "[out]" \
 echo "master: $(ffprobe -v error -select_streams v -show_entries stream=width,height,nb_frames -of csv=p=0 "$A/master.mp4")"
 
 rm -f "$F"/f_*.jpg
-ffmpeg -v error -i "$A/master.mp4" -vf "select='not(mod(n\\,2))',scale=1280:-2" -vsync vfr -q:v 4 "$F/f_%04d.jpg"
+ffmpeg -v error -i "$A/master.mp4" -vf "select='not(mod(n\\,2))',scale=1280:-2" -fps_mode vfr -q:v 4 "$F/f_%04d.jpg"
 FRAMES=("$F"/f_*.jpg)
 COUNT=${#FRAMES[@]}
 if (( COUNT == 0 )); then echo "FALLITO — nessun frame estratto"; exit 1; fi
@@ -39,4 +39,4 @@ echo "frame: $COUNT a 1280 px di larghezza, $(du -sh "$F" | cut -f1)  ->  impost
 LAST=${FRAMES[$((COUNT-1))]}   # bash 3.2 (macOS) non ha gli indici negativi
 SEAM=$(ffmpeg -v error -i "$LAST" -vf "crop=iw:ih*0.12:0:ih*0.88,scale=1:1" -frames:v 1 -f rawvideo -pix_fmt rgb24 - | xxd -p | cut -c1-6)
 if [[ -z "$SEAM" ]]; then echo "avviso: impossibile campionare il colore della giuntura, campiona $LAST a mano"; else
-echo "colore della giuntura di $(basename $LAST): #$SEAM   (fai partire da qui lo sfondo della sezione dopo il film)"; fi
+echo "colore della giuntura di $(basename "$LAST"): #$SEAM   (fai partire da qui lo sfondo della sezione dopo il film)"; fi

@@ -16,4 +16,3 @@ description: Da applicare quando la modalità caveman è attiva (l'utente ha lan
 
 - La modalità caveman dura per tutta la sessione.
 - Gli agenti controllano se la modalità caveman è attiva prima di rispondere.
-- Lo stato della modalità caveman va indicato nell'output di debug, per trasparenza.

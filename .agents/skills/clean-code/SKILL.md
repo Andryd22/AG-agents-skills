@@ -1,6 +1,6 @@
 ---
 name: clean-code
-description: Regole pragmatiche per scrivere codice - conciso, diretto, niente sovraingegnerizzazione, niente commenti inutili. Commenti in italiano, nomi in inglese.
+description: Regole per scrivere codice conciso e diretto - niente sovraingegnerizzazione né commenti inutili, commenti in italiano e nomi in inglese. Usala quando scrivi, modifichi o rivedi codice in qualsiasi linguaggio.
 metadata:
   version: "2.1"
   priority: CRITICAL
@@ -86,7 +86,7 @@ metadata:
 
 ---
 
-## 🔴 Prima di modificare QUALSIASI file (PRIMA PENSA!)
+## Prima di modificare un file
 
 **Prima di cambiare un file, chiediti:**
 
@@ -125,7 +125,7 @@ File da modificare: UserService.ts
 
 ---
 
-## 🔴 Controllo prima di chiudere (OBBLIGATORIO)
+## Controllo prima di chiudere
 
 **Prima di dire "fatto", verifica:**
 
@@ -141,7 +141,7 @@ File da modificare: UserService.ts
 
 ---
 
-## Script di verifica (OBBLIGATORI)
+## Script di verifica
 
 > Ogni agente può usare **tutte le skill e tutti gli script pertinenti**, anche di altri specialisti. La tabella suggerisce gli abbinamenti comuni, senza imporre limiti. Scegli i controlli in base ai file e al comportamento modificati.
 
@@ -163,33 +163,8 @@ Un `test-engineer` può eseguire `ux_audit.py`, un `frontend-specialist` può es
 
 ---
 
-### Output degli script (LEGGI → VALUTA → VERIFICA)
+### Output degli script
 
-**Quando lanci uno script di validazione, DEVI:**
+Leggi tutto l'output, correggi gli errori che rientrano nel lavoro autorizzato e rilancia i controlli interessati. Chiedi solo se la correzione cambia il perimetro. In una richiesta di sola analisi segnala i problemi senza modificare i file.
 
-1. **Lanciare lo script** e raccogliere TUTTO l'output
-2. **Analizzare l'output**: errori, avvisi, controlli superati
-3. **Riassumere all'utente** in questo formato:
-
-```markdown
-## Risultati dello script: [nome_script.py]
-
-### ❌ Errori (X)
-- [File:riga] Descrizione dell'errore 1
-- [File:riga] Descrizione dell'errore 2
-
-### ⚠️ Avvisi (Y)
-- [File:riga] Descrizione dell'avviso
-
-### ✅ Superati (Z)
-- Controllo 1 superato
-- Controllo 2 superato
-
-**Esito:** controlli superati, falliti, saltati o non applicabili; motivazione dei controlli mancanti.
-```
-
-1. **Correggere** gli errori pertinenti al lavoro già autorizzato. Chiedere solo se la correzione cambia il perimetro o richiede una decisione mancante.
-2. **Dopo la correzione** → rilanciare i controlli interessati.
-
-> 🔴 **VIOLAZIONE:** lanciare lo script e ignorarne l'output = task FALLITO.
-> Non richiedere autorizzazioni già date. Una richiesta di sola analisi o revisione resta tale: segnala i problemi senza modificare i file.
+Nel resoconto bastano poche righe: errori con `file:riga`, avvisi che contano e perché, controlli superati, saltati o non applicabili con il motivo. Un avviso non è un errore: valutalo nel contesto.

@@ -1,6 +1,6 @@
 ---
 name: ui-ux-pro-max
-description: Progetta e realizza UI con un database di design consultabile - 58 stili, 96 palette di colori, 57 abbinamenti di font, linee guida UX e generazione del design system. Usala quando l'utente lancia /ui-ux-pro-max o chiede di progettare, costruire o revisionare una UI.
+description: Database di design consultabile con uno script - stili, palette, abbinamenti di font, modelli di landing, grafici, linee guida UX. Usala quando l'utente lancia /ui-ux-pro-max o quando serve cercare una palette, dei font o uno stile adatti a un settore; per i principi e le scelte di design c'è frontend-design.
 ---
 
 # ui-ux-pro-max
@@ -41,7 +41,7 @@ winget install Python.Python.3.12
 
 ## Come usare questa skill
 
-Quando l'utente chiede un lavoro di UI/UX (progettare, costruire, creare, implementare, revisionare, correggere, migliorare), segui questi passi.
+Le proposte del database sono spunti: valgono prima la richiesta dell'utente e il brand, poi l'accessibilità, il design già presente e le priorità di `@[skills/frontend-design]`.
 
 ### Passo 1: analizza i requisiti
 

@@ -7,7 +7,7 @@
 
 ## Panoramica
 
-Questa sezione contiene **7 regole** per migliorare le prestazioni lato server.
+Questa sezione contiene **10 regole** per migliorare le prestazioni lato server.
 
 ---
 
@@ -487,3 +487,104 @@ La risposta parte subito, mentre il logging avviene in background.
 - Funziona in Server Action, Route Handler e Server Component
 
 Riferimento: [https://nextjs.org/docs/app/api-reference/functions/after](https://nextjs.org/docs/app/api-reference/functions/after)
+
+---
+
+## Regola 3.8: Porta l'I/O statico a livello di modulo
+
+**Impatto:** ALTO  
+**Tag:** server, io, route-handlers, og-image  
+
+Font, loghi, configurazione e template uguali per tutte le richieste si leggono una volta sola, a livello di modulo: quel codice gira al primo import, non a ogni richiesta.
+
+**Sbagliato (legge i file a ogni chiamata):**
+
+```typescript
+import { readFile } from 'node:fs/promises'
+
+export async function processRequest(data: Data) {
+  const config = JSON.parse(await readFile('./config.json', 'utf-8'))
+  const template = await readFile('./template.html', 'utf-8')
+
+  return render(template, data, config)
+}
+```
+
+**Corretto (una volta sola, all'inizializzazione del modulo):**
+
+```typescript
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+
+const config = JSON.parse(readFileSync(join(process.cwd(), 'config.json'), 'utf-8'))
+const template = readFileSync(join(process.cwd(), 'template.html'), 'utf-8')
+
+export async function processRequest(data: Data) {
+  return render(template, data, config)
+}
+```
+
+**Non usarlo** per risorse che cambiano per utente o a runtime (serve una cache con scadenza), per file molto grandi e per dati sensibili. Se a livello di modulo salvi una promise e quella fallisce, resta fallita per tutta la vita del processo.
+
+---
+
+## Regola 3.9: Nessuno stato condiviso di modulo per i dati della richiesta
+
+**Impatto:** ALTO  
+**Tag:** server, rsc, ssr, concurrency, security  
+
+Sul server lo scope di modulo è memoria condivisa da tutto il processo. I rendering di richieste diverse possono sovrapporsi: se una scrive in una variabile di modulo e un'altra la legge, i dati di un utente possono finire nella risposta di un altro. Vale per i Server Component e per i Client Component durante l'SSR.
+
+**Sbagliato (i dati passano da una richiesta all'altra):**
+
+```tsx
+let currentUser: User | null = null
+
+export default async function Page() {
+  currentUser = await auth()
+  return <Dashboard />
+}
+
+async function Dashboard() {
+  return <div>{currentUser?.name}</div>
+}
+```
+
+**Corretto (i dati restano nell'albero del rendering):**
+
+```tsx
+export default async function Page() {
+  const user = await auth()
+  return <Dashboard user={user} />
+}
+
+function Dashboard({ user }: { user: User | null }) {
+  return <div>{user?.name}</div>
+}
+```
+
+Restano sicuri: configurazione e risorse immutabili, cache pensate per più richieste e con chiavi corrette, singleton che non contengono dati della richiesta o dell'utente.
+
+---
+
+## Regola 3.10: Fetch annidati in parallelo
+
+**Impatto:** CRITICO  
+**Tag:** server, rsc, parallel-fetching, promise-chaining  
+
+Quando ogni elemento ha bisogno di un secondo fetch, concatenalo **dentro la promise di quell'elemento**: così uno lento non blocca gli altri.
+
+**Sbagliato (una chat lenta ferma il caricamento di tutti gli autori):**
+
+```tsx
+const chats = await Promise.all(chatIds.map(id => getChat(id)))
+const chatAuthors = await Promise.all(chats.map(chat => getUser(chat.author)))
+```
+
+**Corretto (ogni elemento prosegue per conto suo):**
+
+```tsx
+const chatAuthors = await Promise.all(
+  chatIds.map(id => getChat(id).then(chat => getUser(chat.author)))
+)
+```

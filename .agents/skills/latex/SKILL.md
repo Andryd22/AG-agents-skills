@@ -40,7 +40,7 @@ Il progetto LaTeX sta nella sottocartella `latex/` della cartella del corso (que
 
 ## Generazione
 
-Segui la Procedura di `latex-tutor` (modalità Progetto) sulla radice del progetto, scelta come dice la sua sezione Struttura del progetto: `latex/` se esiste `latex/main.tex`, altrimenti la cartella corrente (i corsi preparati prima, come DMML, hanno `main.tex` lì). In un corso con più documenti in `latex/<nome>/` la radice è quella del documento che l'utente nomina o della sottocartella di `Teoria/` del PDF; se non si capisce, chiedi.
+Segui la Procedura di `latex-tutor` (modalità Progetto) sulla radice del progetto, scelta come dice la sua sezione Struttura del progetto: `latex/` se esiste `latex/main.tex`, altrimenti la cartella corrente (i corsi preparati prima, hanno `main.tex` lì). In un corso con più documenti in `latex/<nome>/` la radice è quella del documento che l'utente nomina o della sottocartella di `Teoria/` del PDF; se non si capisce, chiedi.
 
 1. Leggi il preambolo (e la lingua del corso dal suo `babel`), cerca titoli e label dei capitoli esistenti, leggi l'ultimo capitolo modificato per copiarne le convenzioni.
 2. Leggi il PDF (direttamente o con `slides.py text` e `render`) e la trascrizione, se c'è.
@@ -71,10 +71,10 @@ Segui la Procedura di revisione di `latex-review`: `check_project.py`, compilazi
 /latex Teoria/5-Clustering.pdf
 /latex Teoria/5-Clustering.pdf con latex/transcripts/5-Clustering.txt
 /latex 5-Clustering.pdf
-/latex Teoria/Uricchio/03 - Local Features.pdf     # corso con più documenti: va in latex/Uricchio/
+/latex Teoria/<docente>/03 - Local Features.pdf     # corso con più documenti: va in latex/<docente>/
 /latex figure 5-Clustering                         # più figure in un capitolo già scritto
 /latex revisione
-/latex revisione Uricchio
+/latex revisione <docente>
 /latex correggi i problemi critici del capitolo 7
 ```
 

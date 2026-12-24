@@ -17,12 +17,12 @@ description: 'Socratic Gate ed esplorazione strutturata delle opzioni: chiedi so
 | --- | --- |
 | "Costruisci/crea/fai [cosa]" senza dettagli | 🛑 CHIEDI al massimo 3 domande |
 | Funzionalità o architettura complessa | 🛑 Chiarisci prima di implementare |
-| Richiesta di modifica | 🛑 Conferma il perimetro |
+| Richiesta di modifica chiara | Procedi, dichiarando il perimetro |
 | Requisiti vaghi | 🛑 Chiedi scopo, utenti, vincoli |
 
-### 🚫 OBBLIGATORIO: chiarire prima di implementare
+### Quando manca qualcosa che cambia il risultato
 
-1. **FERMATI** - NON iniziare a scrivere codice
+1. **Non scrivere ancora codice**: leggi i file e controlla che la risposta non ci sia già
 2. **CHIEDI** - Al massimo 3 domande, solo su ciò a cui la richiesta non risponde già:
    - 🎯 Scopo: quale problema stai risolvendo?
    - 👥 Utenti: chi lo userà?
@@ -53,7 +53,9 @@ description: 'Socratic Gate ed esplorazione strutturata delle opzioni: chiedi so
 4. Formattale con i compromessi → cosa, perché, opzioni, predefinito
 ```
 
-### Formato delle domande (OBBLIGATORIO)
+### Formato delle domande
+
+Per le decisioni di architettura usa lo schema completo; per una domanda semplice basta una riga con le opzioni e quella predefinita.
 
 ```markdown
 ### [PRIORITÀ] **[PUNTO DI DECISIONE]**

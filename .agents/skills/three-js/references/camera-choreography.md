@@ -2,7 +2,7 @@
 
 ## Principio
 
-Camera = narratore. Ogni momento della storia ha una sua "inquadratura"; l'avanzamento dello scroll passa da un'inquadratura all'altra. Pianifica il percorso su carta prima di scrivere codice: `[esterno → porta → interno → scena successiva]`.
+Camera = narratore. Ogni momento della storia ha una sua "inquadratura"; l'avanzamento dello scroll passa da un'inquadratura all'altra. Gli esempi usano la `timeline` di `scroll-integration.md`, che è anche il posto dove si disegna la scena (`renderer.render`). Pianifica il percorso su carta prima di scrivere codice: `[esterno → porta → interno → scena successiva]`.
 
 ## Camera ferma, mondo in movimento (predefinito, il più economico)
 
@@ -22,16 +22,20 @@ const path = new THREE.CatmullRomCurve3([
   new THREE.Vector3(1.2, 1.6, 4),
   new THREE.Vector3(0, 1.2, 0.5),
 ]);
+const LOOK_FROM = new THREE.Vector3(0, 1.6, 0);    // dove guarda all'inizio
+const LOOK_TO = new THREE.Vector3(2, 1, -4);       // dove guarda alla fine
 const lookTarget = new THREE.Vector3();
-timeline.to({ t: 0 }, {
+const flight = { t: 0 };
+timeline.to(flight, {
   t: 1, duration: 1, ease: 'none',
   onUpdate() {
-    const p = path.getPointAt(this.targets()[0].t);
-    camera.position.copy(p);
-    camera.lookAt(lookTarget.lerp(OUTSIDE_TARGET, this.targets()[0].t));
+    path.getPointAt(flight.t, camera.position);
+    camera.lookAt(lookTarget.lerpVectors(LOOK_FROM, LOOK_TO, flight.t));
   },
 });
 ```
+
+Calcola sempre posizione e sguardo **dall'avanzamento** (`lerpVectors` tra due punti fissi). Con `lookTarget.lerp(...)`, che modifica il valore precedente, tornando indietro lo sguardo non torna al punto di partenza.
 
 Usa `getPointAt` (lunghezza d'arco), non `getPoint`: velocità costante.
 
@@ -45,8 +49,14 @@ timeline.fromTo(camera.position, { x: -3, z: 8 }, { x: 3, z: 4, ease: 'none' }, 
 ## Orbita con lo scrub (visualizzatore di prodotto)
 
 ```js
-timeline.fromTo(camera.position, { x: 4, z: 4 }, { x: -4, z: 4, ease: 'none' }, 0);
-// in onUpdate, a ogni frame: camera.lookAt(product.position)
+const orbit = { angle: Math.PI / 4 };
+timeline.to(orbit, {
+  angle: Math.PI * 1.75, ease: 'none',
+  onUpdate() {
+    camera.position.set(Math.sin(orbit.angle) * 5, 1.5, Math.cos(orbit.angle) * 5);
+    camera.lookAt(product.position);
+  },
+}, 0);
 ```
 
 ## Continuità tra inquadrature

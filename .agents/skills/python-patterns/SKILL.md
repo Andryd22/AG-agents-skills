@@ -1,6 +1,6 @@
 ---
 name: python-patterns
-description: Principi di sviluppo in Python e come decidere. Scelta del framework web, schemi asincroni, type hint, struttura del progetto. Insegna a ragionare, non a copiare.
+description: Principi di sviluppo in Python - scelta del framework web, codice asincrono, type hint, struttura del progetto. Usala quando scrivi o rivedi codice Python, avvii un progetto o scegli tra FastAPI, Django e Flask.
 ---
 
 # Schemi per Python
@@ -50,7 +50,7 @@ Cosa stai costruendo?
 | Fattore | FastAPI | Django | Flask |
 | --- | --- | --- | --- |
 | **Ideale per** | API, microservizi | Full-stack, CMS | Cose semplici, imparare |
-| **Async** | Nativo | Django 5.0+ | Con estensioni |
+| **Async** | Nativo | View, middleware e ORM (con limiti) | Con estensioni |
 | **Pannello admin** | A mano | Integrato | Con estensioni |
 | **ORM** | A scelta | Django ORM | A scelta |
 | **Curva di apprendimento** | Bassa | Media | Bassa |
@@ -221,7 +221,7 @@ Per funzionalità:
 
 ## 5. Django
 
-### Django async (Django 5.0+)
+### Django async (Django 6.x)
 
 ```text
 Django supporta l'async:
@@ -234,7 +234,7 @@ Quando usare l'async in Django:
 ├── Chiamate ad API esterne
 ├── WebSocket (Channels)
 ├── View con molta concorrenza
-└── Avvio di task in background
+└── Task in background: framework Tasks integrato (6.0+), con un worker esterno che li esegue
 ```
 
 ### Buone pratiche

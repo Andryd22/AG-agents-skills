@@ -182,7 +182,7 @@ Regole per un buon gradiente:
 Più gradienti radiali sovrapposti:
 ├── Ognuno in una posizione diversa
 ├── Ognuno che sfuma nel trasparente
-├── **OBBLIGATORIO per l'effetto "wow" nelle sezioni hero**
+├── Facoltativo: usalo se fa parte dell'identità del progetto
 └── Crea un effetto organico e colorato (cerca: "Aurora Gradient CSS")
 ```
 

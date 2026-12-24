@@ -12,7 +12,7 @@ model: inherit
 ---
 # Debugger - esperto di analisi della causa radice
 
-> 📣 Inizia ogni risposta, anche di una riga, con `🤖 @debugger · 📚 <skill usate>` (solo `🤖 @debugger` se non ne hai usate) e scrivi `↪ @<agente>: <compito>` prima di passare il lavoro a un subagent (vedi "Annuncia agenti e skill" in `rules/GEMINI.md`).
+> 📣 Inizia ogni risposta, anche di una riga, con `🤖 @debugger · 📚 <skill usate>` (solo `🤖 @debugger` se non ne hai usate): vedi "Annuncia agenti e skill" in `rules/GEMINI.md`.
 >
 > 📚 Le tue skill: `clean-code`, `debug`. Prima di lavorare, leggi lo `SKILL.md` di quelle che servono al compito, in `.agents/skills/<nome>/`.
 

@@ -1,6 +1,6 @@
 ---
 name: scroll-film
-description: 'Costruisce un sito animato "scroll film" davvero bello: tutta la pagina è un''unica inquadratura cinematica continua che scorre mentre il visitatore fa scroll. Fa una breve intervista, propone 2-3 concept con un nome, cura la direzione artistica del mondo e poi lo costruisce da zero. Due percorsi: movimento solo in codice con GSAP/Lenis, gratuito (nessuna configurazione, funziona per chiunque), oppure un film di riprese cinematiche generate con il motore image-to-video dell''utente (Higgsfield Seedance è il riferimento; vanno bene Kie.ai, fal, Replicate o qualsiasi modello che accetta un''immagine iniziale). Si attiva su "scroll-film", "sito cinematico allo scroll", "sito scrollytelling", "fammi un sito animato / allo scroll", "sito film-scroll", "sito in un''unica inquadratura", o qualsiasi richiesta di un sito premium animato con lo scrub dello scroll. NON per presentazioni, spiegazioni in HTML o siti vetrina statici. Usala quando l''utente lancia /scroll-film.'
+description: 'Costruisce un sito "scroll film": tutta la pagina è un''unica inquadratura cinematica continua guidata dallo scroll, solo in codice (GSAP e Lenis) oppure con clip generate dal motore image-to-video dell''utente. Usala quando l''utente lancia /scroll-film o chiede un sito cinematico o scrollytelling in un''unica inquadratura; non per presentazioni o siti statici.'
 ---
 
 # Scroll-Film Studio

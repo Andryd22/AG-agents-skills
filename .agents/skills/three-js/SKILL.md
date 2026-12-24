@@ -34,17 +34,17 @@ Costruisci scene WebGL scritte in codice e guidate dallo scroll. La camera è il
 2. **Budget di draw call** — obiettivo < 100 draw call su desktop, < 50 su mobile. Unisci le mesh, usa InstancedMesh per gli oggetti ripetuti (alberi, particelle, folle), fai il bake di quello che sta fermo.
 3. **Configurazione del renderer** — `antialias: true` solo su desktop; limita `renderer.setPixelRatio(Math.min(devicePixelRatio, 2))`; su mobile al massimo 1.5.
 4. **Dispose** — ogni `new THREE.XxxGeometry/Material/Texture` deve avere il suo `.dispose()` quando si smonta. Usa `renderer.dispose()`, attraversa la scena e fai dispose dei figli, togli i listener. Memory leak = pagina che muore quando si torna a navigarla.
-5. **Niente conflitti di rAF** — l'animazione ha UNA sola sorgente. Se fa lo scrub GSAP ScrollTrigger, usa le callback di `scrub: true`, non un altro ciclo rAF che modifica le stesse trasformazioni. Metti in pausa il lavoro pesante quando la scheda è nascosta (visibilitychange).
-6. **Scroll hijacking** — mai combattere lo scroll nativo. Se ti serve lo smoothing, usa Lenis guidato da `gsap.ticker` con `lenis.on('scroll', ScrollTrigger.update)` (vedi `references/scroll-integration.md`); altrimenti lascia che lo scroll nativo guidi l'avanzamento con `scrollTrigger.onUpdate`.
+5. **Niente conflitti di rAF** — l'animazione ha UNA sola sorgente. Se fa lo scrub GSAP ScrollTrigger, mettilo sulla timeline e disegna dal ticker di GSAP, non da un altro ciclo rAF che modifica le stesse trasformazioni. Metti in pausa il lavoro pesante quando la scheda è nascosta (visibilitychange).
+6. **Scroll hijacking** — mai combattere lo scroll nativo. Se ti serve lo smoothing, usa Lenis guidato da `gsap.ticker` con `lenis.on('scroll', ScrollTrigger.update)` (vedi `references/scroll-integration.md`); altrimenti basta lo scroll nativo con lo `scrub` di ScrollTrigger.
 7. **Luci** — prima le luci economiche: ambientale + direzionale, oppure emisferica + una direzionale. Shadow map solo su desktop, mappa piccola (1024), frustum di `shadow.camera` stretto intorno alla scena.
-8. **Texture** — dimensioni potenza di due, `colorSpace = THREE.SRGBColorSpace`, `texture.anisotropy = renderer.capabilities.getMaxAnisotropy()` quando si ingrandisce. Comprimi con basis/KTX2 i set grandi.
+8. **Texture** — `colorSpace = THREE.SRGBColorSpace`, `texture.anisotropy = renderer.capabilities.getMaxAnisotropy()` quando si ingrandisce. Comprimi con basis/KTX2 i set grandi.
 
 ## Procedura
 
 1. Struttura HTML — canvas fisso a tutto schermo (`.webgl-canvas`), sezioni di contenuto scorrevoli con data-attribute come marcatori delle scene
-2. Scena — renderer, camera (prospettica, fov 45-60), nebbia coerente con il design, sfondo
+2. Scena — renderer, camera (prospettica, fov 45-60), nebbia coerente con il design, sfondo — vedi `references/scene-architecture.md`
 3. Rig della camera — vedi `references/camera-choreography.md`; parti semplice (camera ferma + mondo che si muove) prima di far volare la camera
-4. Integrazione con lo scroll — pin di ScrollTrigger, scrub, mappatura dell'avanzamento — vedi `references/scroll-integration.md`
+4. Integrazione con lo scroll — timeline con ScrollTrigger, pin, scrub e ciclo di disegno — vedi `references/scroll-integration.md`
 5. Contenuti — geometrie/materiali/texture per sezione, con instancing dove si ripetono
 6. Prestazioni — esegui i controlli di budget di `references/performance.md` prima di dire che è finito
 7. Verifica — checklist di `references/verification.md`, test di jank, statistiche della GPU
@@ -53,7 +53,7 @@ Costruisci scene WebGL scritte in codice e guidate dallo scroll. La camera è il
 
 - **Leak**: dispose dimenticato → a ogni cambio di scena si crea, la pagina rallenta e poi muore. Abbina sempre creazione e dispose.
 - **Z-fighting**: superfici complanari → aggiungi `polygonOffset` o sposta la geometria di 0.001.
-- **Nebbia e piano lontano**: la nebbia nasconde la comparsa al piano lontano — imposta insieme `scene.fog` e il far del renderer, altrimenti gli oggetti si vedono tagliare.
+- **Nebbia e piano lontano**: la nebbia nasconde la comparsa al piano lontano — imposta insieme `scene.fog` e il piano `far` della camera, altrimenti gli oggetti si vedono tagliare.
 - **Pixel ratio 4 sul telefono**: fill rate pesante → limitalo come nella regola 3.
 - **ScrollTrigger e trasformazioni in lotta**: due controller scrivono la stessa trasformazione → scegli un solo proprietario (regola 5).
 - **Dimensioni al resize**: aspect della camera e dimensioni del renderer si aggiornano in un unico handler di resize; con debounce.

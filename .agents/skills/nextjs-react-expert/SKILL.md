@@ -5,7 +5,7 @@ description: Ottimizzazione delle prestazioni di React e Next.js secondo Vercel 
 
 # Esperto di prestazioni Next.js e React
 
-> **Da Vercel Engineering**: 58 regole di ottimizzazione ordinate per impatto
+> **Da Vercel Engineering**: 71 regole di ottimizzazione ordinate per impatto
 > **Filosofia:** prima elimina i waterfall, poi ottimizza i bundle, infine passa alle micro-ottimizzazioni.
 
 ---
@@ -22,19 +22,19 @@ description: Ottimizzazione delle prestazioni di React e Next.js secondo Vercel 
 
 | File | Impatto | Regole | Quando leggerlo |
 | --- | --- | --- | --- |
-| `1-async-eliminating-waterfalls.md` | 🔴 **CRITICO** | 6 regole | Pagine lente da caricare, chiamate API in sequenza, waterfall nel recupero dei dati |
-| `2-bundle-bundle-size-optimization.md` | 🔴 **CRITICO** | 5 regole | Bundle grande, Time to Interactive lento, problemi al primo caricamento |
-| `3-server-server-side-performance.md` | 🟠 **ALTO** | 7 regole | SSR lento, ottimizzazione delle API route, waterfall lato server |
+| `1-async-eliminating-waterfalls.md` | 🔴 **CRITICO** | 7 regole | Pagine lente da caricare, chiamate API in sequenza, waterfall nel recupero dei dati |
+| `2-bundle-bundle-size-optimization.md` | 🔴 **CRITICO** | 6 regole | Bundle grande, Time to Interactive lento, problemi al primo caricamento |
+| `3-server-server-side-performance.md` | 🟠 **ALTO** | 10 regole | SSR lento, ottimizzazione delle API route, waterfall lato server |
 | `4-client-client-side-data-fetching.md` | 🟡 **MEDIO-ALTO** | 4 regole | Gestione dei dati sul client, pattern SWR, deduplicazione |
-| `5-rerender-re-render-optimization.md` | 🟡 **MEDIO** | 12 regole | Troppi re-render, prestazioni di React, memoizzazione |
-| `6-rendering-rendering-performance.md` | 🟡 **MEDIO** | 9 regole | Colli di bottiglia nel rendering, liste lunghe, SVG, hydration |
-| `7-js-javascript-performance.md` | ⚪ **MEDIO-BASSO** | 12 regole | Micro-ottimizzazioni, cache, prestazioni dei loop, layout thrashing |
-| `8-advanced-advanced-patterns.md` | 🔵 **VARIABILE** | 3 regole | Pattern React avanzati, `useEffectEvent`, inizializzazione una tantum |
+| `5-rerender-re-render-optimization.md` | 🟡 **MEDIO** | 15 regole | Troppi re-render, prestazioni di React, memoizzazione |
+| `6-rendering-rendering-performance.md` | 🟡 **MEDIO** | 11 regole | Colli di bottiglia nel rendering, liste lunghe, SVG, hydration |
+| `7-js-javascript-performance.md` | ⚪ **MEDIO-BASSO** | 14 regole | Micro-ottimizzazioni, cache, prestazioni dei loop, layout thrashing |
+| `8-advanced-advanced-patterns.md` | 🔵 **VARIABILE** | 4 regole | Pattern React avanzati, `useEffectEvent`, inizializzazione una tantum |
 | `9-cache-components.md` | 🔴 **CRITICO** | 4 sezioni | **Solo Next.js 16+**: `use cache`, `cacheLife`, PPR, `cacheTag` |
 
-**Totale:** 58 regole in 8 categorie, più la guida alle Cache Components
+**Totale:** 71 regole in 8 categorie, più la guida alle Cache Components
 
-> ℹ️ I file di sezione 1-8 sono una traduzione italiana delle regole react-best-practices di Vercel. Se rilanci `scripts/convert_rules.py` li rigeneri in inglese: dopo vanno tradotti di nuovo.
+> ℹ️ I file di sezione 1-8 sono una traduzione italiana delle regole [react-best-practices](https://github.com/vercel-labs/agent-skills/tree/main/skills/react-best-practices) di Vercel.
 
 ---
 
@@ -288,6 +288,6 @@ Prima di andare in produzione:
 ---
 
 **Fonte:** Vercel Engineering
-**Data:** gennaio 2026
-**Versione:** 1.0.0
-**Regole totali:** 58 in 8 categorie
+(react-best-practices, commit `18e8440`, 70 regole; la 1.6 è un'aggiunta del kit)
+**Aggiornamento:** dicembre 2026
+**Regole totali:** 71 in 8 categorie

@@ -24,8 +24,10 @@ Proteggi da:
 
 ```text
 Metti negli header:
-├── X-RateLimit-Limit (richieste massime)
-├── X-RateLimit-Remaining (richieste rimaste)
-├── X-RateLimit-Reset (quando si azzera il limite)
-└── Rispondi 429 quando il limite è superato
+├── RateLimit-Policy: "default";q=100;w=60 (100 richieste ogni 60 secondi)
+├── RateLimit: "default";r=73;t=18 (73 rimaste, si azzera tra 18 secondi)
+├── Retry-After: 18 insieme alla risposta 429, quando il limite è superato
+└── X-RateLimit-Limit / -Remaining / -Reset solo se i client li usano già
 ```
+
+`RateLimit` e `RateLimit-Policy` vengono da una bozza IETF, non ancora uno standard: scrivi nella documentazione dell'API quale formato usi.
