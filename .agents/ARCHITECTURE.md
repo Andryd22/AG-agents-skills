@@ -9,10 +9,8 @@
 L'Antigravity Kit è un sistema modulare fatto di:
 
 - **12 agenti specialisti**: custom agent di Antigravity, eseguiti come subagent
-- **34 skill**: conoscenze di dominio e slash command (`/kit-plan`, `/debug`, `/test`, ...)
+- **33 skill**: conoscenze di dominio e slash command (`/kit-plan`, `/debug`, `/test`, ...)
 - **2 regole**: `GEMINI.md` (sempre attiva) e `caveman-rules.md`
-
-Antigravity ha deprecato i workflow e li ritira il 1° novembre 2026: ogni vecchio workflow del kit ora è una skill con lo stesso slash command.
 
 ---
 
@@ -22,9 +20,10 @@ Antigravity ha deprecato i workflow e li ritira il 1° novembre 2026: ogni vecch
 .agents/
 ├── ARCHITECTURE.md          # Questo file
 ├── agents/                  # 12 agenti specialisti (custom agent)
-├── skills/                  # 34 skill (anche slash command)
+├── skills/                  # 33 skill (anche slash command)
 ├── rules/                   # GEMINI.md (sempre attiva), caveman-rules.md
 ├── scripts/                 # 3 comandi e un modulo comune
+├── THIRD_PARTY_NOTICES.md   # Fonti e licenze delle parti di terzi
 ├── .markdownlint.jsonc      # Regole markdownlint per i file .md del kit
 └── .ag-kit.json             # Manifest v2: hash per file, versione e origine
 ```
@@ -35,13 +34,13 @@ L'installer traccia ogni file con hash SHA-256: aggiorna o rimuove solo i file g
 
 ## 🤖 Agenti (12)
 
-Custom agent di Antigravity (`.agents/agents/<nome>.md`): il frontmatter fissa gli strumenti (con i nomi di Antigravity) e il modello (`inherit`); il corpo è il system prompt e nomina le skill dell'agente ("Le tue skill"). I custom agent ereditano tutte le skill del workspace, quindi il frontmatter non ha la chiave `skills`: i suoi percorsi verrebbero risolti dalla cartella dell'agente e fallirebbero per gli agenti fatti di un solo file. `GEMINI.md` fa passare ogni richiesta da `intelligent-routing` e delega con `invoke_subagent`; dove i custom agent non ci sono (per ora l'IDE di Antigravity) il file dell'agente viene letto e applicato direttamente.
+Custom agent di Antigravity (`.agents/agents/<nome>.md`): il frontmatter fissa gli strumenti (con i nomi di Antigravity) e il modello (`inherit`); il corpo è il system prompt e nomina le skill dell'agente ("Le tue skill"). I custom agent ereditano tutte le skill del workspace, quindi il frontmatter non ha la chiave `skills`: i suoi percorsi verrebbero risolti dalla cartella dell'agente e fallirebbero per gli agenti fatti di un solo file. `GEMINI.md` fa passare ogni richiesta da `intelligent-routing` e delega con `invoke_subagent`; dove i custom agent non ci sono il file dell'agente viene letto e applicato direttamente.
 
 | Agente | Ambito | Skill |
 | --- | --- | --- |
 | `orchestrator` | Coordinamento di più agenti | clean-code, parallel-agents, brainstorm, architecture, powershell-windows |
 | `explorer-agent` | Analisi del codice | clean-code, architecture, brainstorm, debug |
-| `frontend-specialist` | UI/UX web, prestazioni, SEO | clean-code, nextjs-react-expert, web-design-guidelines, tailwind-patterns, frontend-design, scroll-film, scroll-studio |
+| `frontend-specialist` | UI/UX web, prestazioni, SEO | clean-code, nextjs-react-expert, web-design-guidelines, tailwind-patterns, frontend-design, ui-ux-pro-max, scroll-film, scroll-studio |
 | `backend-specialist` | API, database, revisione di sicurezza, deploy | clean-code, nodejs-best-practices, python-patterns, api-patterns, database-design, powershell-windows, rust-pro, scrapling |
 | `api-designer` | Contratti API, OpenAPI | clean-code, api-patterns, nodejs-best-practices |
 | `test-engineer` | Strategie di test, TDD | clean-code, test, webapp-testing |
@@ -56,7 +55,7 @@ Non c'è un agente dedicato a sicurezza, prestazioni, SEO, database o DevOps: re
 
 ---
 
-## ⌨️ Comandi (12)
+## ⌨️ Comandi (11)
 
 Skill scritte per essere chiamate per nome. Antigravity le carica anche da solo quando la richiesta corrisponde alla loro descrizione.
 
@@ -67,21 +66,20 @@ Skill scritte per essere chiamate per nome. Antigravity le carica anche da solo 
 | `/orchestrate` | Coordinamento di più agenti |
 | `/debug` | Indagine sistematica sui bug |
 | `/test` | Genera ed esegue i test |
-| `/status` | Stato del progetto e degli agenti |
+| `/status` | Stato del progetto: stack, git, piani aperti |
 | `/caveman` | Risposte asciutte (on, off, lite, full, ultra) |
 | `/ui-ux-pro-max` | Design con il database di stili cercabile |
 | `/latex` | Appunti LaTeX: prepara il corso, capitolo da un PDF, figure in un capitolo, revisione |
 | `/scroll-film` | Siti animati a scorrimento (scroll film) |
-| `/scroll-experience` | Unisce three-js, scroll-film, scroll-world e scroll-studio |
 | `/scroll-studio` | Landing page e hero allo scroll partendo da una build Scrolltide, con screenshot ai checkpoint |
 
-Funziona anche `/classic-ml`: è una skill di conoscenza (sotto) con un nome da comando.
+Funziona anche `/classic-ml`: è una skill di conoscenza (sotto) con un nome da comando. Per un'esperienza che unisce più tecniche di scroll c'è l'agente `scroll-experience-architect`.
 
 ---
 
-## 🧩 Skill (34)
+## 🧩 Skill (33)
 
-I 12 comandi qui sopra più 22 moduli di conoscenza, che gli agenti leggono quando il loro corpo li nomina o che Antigravity sceglie dalla descrizione.
+I 11 comandi qui sopra più 22 moduli di conoscenza, che gli agenti leggono quando il loro corpo li nomina o che Antigravity sceglie dalla descrizione.
 
 ### Base
 
@@ -179,7 +177,7 @@ nome-skill/
 | --- | --- | --- |
 | `checklist.py` | Schema, test, UX, struttura LaTeX se presente (+ smoke test con `--url`) | Durante lo sviluppo, prima del commit |
 | `verify_all.py` | Controlli di base + API, accessibilità, smoke test con URL | Prima di un rilascio |
-| `session_manager.py` | Stato del progetto: stack, file, statistiche (`/status`) | Quando serve |
+| `session_manager.py` | Stato del progetto: stack, LaTeX, git, piani (`/status`) | Quando serve |
 | `check_support.py` | Esecuzione, raccolta degli output e stati comuni alle suite | Importato dai due comandi di verifica |
 
 ```bash
@@ -196,16 +194,15 @@ Gli script di audit saltano `node_modules/`, le cartelle di build, `.agents/` e 
 
 | Skill | Script | Scopo |
 | --- | --- | --- |
-| `api-patterns` | `api_validator.py` | Controlli sulle buone pratiche delle API |
-| `database-design` | `schema_validator.py` | Audit euristico Prisma; Drizzle è rilevato ma segnalato come non verificato |
-| `frontend-design` | `ux_audit.py` | Audit di psicologia UX e accessibilità |
-| `frontend-design` | `accessibility_checker.py` | Controlli WCAG |
+| `api-patterns` | `api_validator.py` | Errori nelle specifiche OpenAPI, avvisi sugli endpoint |
+| `database-design` | `schema_validator.py` | Chiavi, indici e nomi negli schema Prisma (avvisi); Drizzle è rilevato ma segnalato come non verificato |
+| `frontend-design` | `ux_audit.py`, `markup.py` | Focus, immagini, movimento, struttura; lo stile dà solo avvisi. `markup.py` legge i tag per i due audit |
+| `frontend-design` | `accessibility_checker.py` | Difetti di accessibilità certi (errori) e probabili (avvisi) |
 | `nextjs-react-expert` | `react_performance_checker.py` | Suggerimenti statici sulle prestazioni React |
-| `nextjs-react-expert` | `convert_rules.py` | Ricostruisce i file delle regole |
 | `test` | `test_runner.py` | Esegue la suite di test del progetto |
 | `latex-tutor` | `slides.py` | Testo e immagini delle slide e ritagli delle figure dai PDF delle lezioni; pagine delle figure nel PDF compilato |
 | `latex-review` | `check_project.py` | Label, riferimenti, immagini, segnaposto e convenzioni di un progetto LaTeX |
-| `webapp-testing` | `playwright_runner.py` | Smoke test E2E di un URL in esecuzione |
+| `webapp-testing` | `playwright_runner.py` | Smoke test di un URL in esecuzione (`skipped` senza Playwright) |
 | `ui-ux-pro-max` | `search.py`, `core.py`, `design_system.py` | Cercano nel database di design in `data/` |
 | `scroll-film` | `assemble.sh`, `chain-step.sh` | Montaggio della catena di video (bash, ffmpeg ≥ 5.1) |
 | `scroll-film` | `verify.js` | Screenshot e test di jank (puppeteer-core) |
@@ -220,7 +217,7 @@ In `scroll-world/references/` ci sono anche `knockout.py` (rimozione dello sfond
 | Voce | Valore |
 | --- | --- |
 | **Agenti** | 12 |
-| **Skill** | 34 (12 comandi) |
+| **Skill** | 33 (11 comandi) |
 | **Regole** | 2 |
 | **Script** | 3 comandi master + 1 modulo comune + 17 nelle skill |
 

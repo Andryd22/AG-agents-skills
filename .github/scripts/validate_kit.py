@@ -7,8 +7,10 @@ dell'installer viene saltata.
 
 Codice di uscita 1 se c'è almeno un ERRORE. Gli AVVISI non fanno mai fallire.
 """
+import csv
+import hashlib
+import io
 import json
-import os
 import re
 import shutil
 import subprocess
@@ -77,9 +79,9 @@ skill_names = {d.name for d in skill_dirs}
 agent_files = sorted(AGENTS.glob("*.md"))
 agent_names = {f.stem for f in agent_files}
 counts = {"agents": len(agent_names), "skills": len(skill_names)}
-# Antigravity ritira i workflow il 1° novembre 2026: i comandi sono skill
+# Antigravity ha deprecato i workflow: i comandi del kit sono skill
 if (KIT / "workflows").exists():
-    err(".agents/workflows/: i workflow sono ritirati, trasformali in skill")
+    err(".agents/workflows/: formato deprecato, trasformali in skill")
 
 # ------------------------------------------------------------------- skills
 for d in skill_dirs:
@@ -119,7 +121,7 @@ AGENT_TOOLS = {"view_file", "list_dir", "grep_search", "run_command", "write_to_
                "invoke_subagent", "define_subagent", "send_message",
                "manage_subagents", "manage_task", "ask_permission", "list_permissions", "ask_question",
                "call_mcp_tool", "find_by_name", "search_web", "read_url_content", "generate_image", "schedule"}
-AGENT_MODELS = {"inherit", "flash", "pro"}
+AGENT_MODELS = {"inherit", "flash", "flash_lite", "pro"}
 EXEC_POLICIES = {"off", "auto", "eager", "sandbox"}
 YOUR_SKILLS = re.compile(r"^> 📚 Le tue skill: (.+?)\. ", re.M)
 for p in agent_files:
@@ -176,8 +178,7 @@ AGENT_REF = re.compile(
 SKILL_REF = re.compile(r"@\[skills/([\w-]+)\]|\.agents/skills/([\w-]+)/|@\[agents/([\w-]+)\]")
 SCRIPT_REF = re.compile(r"(?:[\w./-]*/)?scripts/([\w-]+\.(?:py|sh|js))")
 kit_files = {p.name for p in KIT.rglob("*") if p.is_file()}
-# skills/README.md è una guida i cui esempi nominano apposta skill che non esistono
-doc_files = [p for p in sorted(KIT.rglob("*.md")) if p != SKILLS / "README.md"] + [ROOT / "README.md"]
+doc_files = sorted(KIT.rglob("*.md")) + [ROOT / "README.md"]
 for p in doc_files:
     t = text(p)
     for m in AGENT_REF.finditer(t):
@@ -234,6 +235,63 @@ for p in json_files:
 pkg, lock = parsed.get("package.json", {}), parsed.get("package-lock.json", {})
 if lock and pkg.get("version") != lock.get("version"):
     err(f"versione di package-lock.json {lock.get('version')} != package.json {pkg.get('version')}")
+
+# ------------------------------------------------- link e ancore nel Markdown
+FENCE = re.compile(r"^( *)(`{3,}|~{3,}).*?^\1\2`*~* *$", re.M | re.S)
+LINK = re.compile(r"(?<!!)\[[^\]\n]*\]\(<?([^)\s>]+)>?\)")
+
+
+def anchors(p):
+    """Ancore generate da GitHub per i titoli del file, con il suffisso -1, -2 per i doppioni."""
+    found, seen = set(), {}
+    for title in re.findall(r"^#{1,6}\s+(.+?)\s*#*$", FENCE.sub("", text(p)), re.M):
+        title = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", title)
+        slug = re.sub(r"[^\w\- ]", "", title.lower().replace("\ufe0f", "")).replace(" ", "-")
+        n = seen.get(slug, 0)
+        seen[slug] = n + 1
+        found.add(f"{slug}-{n}" if n else slug)
+    return found
+
+
+# I riferimenti di scrapling sono copie identiche dell'originale: non si correggono qui
+md_files = [p for p in doc_files if "scrapling/references" not in rel(p)]
+md_files += [ROOT / "CHANGELOG.md"] + sorted((ROOT / "docs").glob("*.md")) + sorted(ROOT.glob("CONTRIBUTING.md"))
+for p in md_files:
+    body = re.sub(r"`[^`\n]*`", "", FENCE.sub("", text(p)))
+    for target in LINK.findall(body):
+        if re.match(r"[a-z][a-z0-9+.-]*:", target):
+            continue
+        path, _, anchor = target.partition("#")
+        dest = (p.parent / path).resolve() if path else p
+        if not dest.exists():
+            err(f"{rel(p)}: link a un file inesistente: {target}")
+        elif anchor and dest.suffix == ".md" and anchor.lower() not in anchors(dest):
+            err(f"{rel(p)}: ancora inesistente: {target}")
+    # Spazi unificatori e di larghezza zero rompono i comandi copiati
+    hidden = re.search("[\u00a0\u200b\u2060\ufeff]", text(p))
+    if hidden:
+        err(f"{rel(p)}:{text(p).count(chr(10), 0, hidden.start()) + 1}: carattere invisibile U+{ord(hidden.group()):04X}")
+
+# ------------------------------------------------- tabelle CSV e script non Python
+for p in sorted(KIT.rglob("*.csv")):
+    rows = [r for r in csv.reader(io.StringIO(text(p)), strict=True) if r]
+    for i, row in enumerate(rows, 1):
+        if len(row) != len(rows[0]):
+            err(f"{rel(p)}: la riga {i} ha {len(row)} colonne invece di {len(rows[0])}")
+for program, args, suffixes in (("node", ["--check"], {".js", ".mjs"}), ("bash", ["-n"], {".sh"})):
+    # Su Windows "bash" può essere quello di WSL, che non legge i percorsi di Windows
+    if not shutil.which(program) or (program == "bash" and sys.platform == "win32"):
+        continue
+    for p in sorted(q for q in list(KIT.rglob("*")) + list((ROOT / "bin").glob("*")) if q.suffix in suffixes):
+        r = subprocess.run([program, *args, str(p)], capture_output=True, text=True, encoding="utf-8", errors="replace")
+        if r.returncode:
+            err(f"{rel(p)}: errore di sintassi: {r.stderr.strip()[:300]}")
+
+# Le linee guida di Vercel sono una copia bloccata: il file deve corrispondere all'hash scritto nella skill
+guide = SKILLS / "web-design-guidelines"
+digest = hashlib.sha256((guide / "references/command.md").read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+if digest not in text(guide / "SKILL.md"):
+    err("web-design-guidelines: references/command.md non corrisponde allo SHA-256 scritto in SKILL.md")
 
 # ------------------------------------------------------------ file generati
 ignore = text(ROOT / ".gitignore") if (ROOT / ".gitignore").is_file() else ""

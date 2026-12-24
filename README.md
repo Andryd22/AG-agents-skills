@@ -2,26 +2,19 @@
 
 ## Installazione Rapida
 
-Installa agenti, skill e regole del kit nella cartella `.agents/` del tuo progetto:
+Apri il terminale nella cartella del tuo progetto. Il kit va nella cartella `.agents/`.
 
-<table>
-<thead>
-<tr>
-<th style="white-space: nowrap">Comando</th>
-<th>Descrizione</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="white-space: nowrap"><code>npx github:Andryd22/⁠AG-⁠agents-⁠skills init -⁠y</code></td>
-<td>Installa il kit in <code>.agents/</code> del progetto corrente</td>
-</tr>
-<tr>
-<td style="white-space: nowrap"><code>npx github:Andryd22/⁠AG-⁠agents-⁠skills update</code></td>
-<td>Aggiorna il kit all'ultima versione da GitHub</td>
-</tr>
-</tbody>
-</table>
+Prima installazione:
+
+```bash
+npx github:Andryd22/AG-agents-skills init -y
+```
+
+Aggiornamento all'ultima versione:
+
+```bash
+npx github:Andryd22/AG-agents-skills update
+```
 
 Quando funziona, l'installer scrive `Kit vX.Y.Z installato in …` con la versione installata e il numero di file gestiti.
 
@@ -55,7 +48,7 @@ Di norma l'installer non lascia backup: i file del kit si riscaricano quando ser
 
 Il manifest registra versione, repository e, quando disponibile, commit e stato locale della sorgente. Con un vecchio manifest senza hash, i file non identificabili restano e le collisioni richiedono `--force`: non si cancellano intere cartelle. Le voci del vecchio kit che non esistono più (per esempio `skills/plan/`) vengono elencate, da togliere a mano. La vecchia `.agent/` resta intatta e va controllata per evitare regole duplicate. Se il progetto è un repository git, aggiungi `.agents.install.lock` (e `.agents.backups/`, se usi i backup) al suo `.gitignore`.
 
-Requisiti: Node.js 20 o successivo; Git per `update`; Python 3.11 o successivo per i controlli. Per sviluppare il kit serve anche PyYAML. Le dipendenze delle singole skill (per esempio PyMuPDF e una distribuzione TeX) si installano solo quando servono.
+Requisiti: Node.js 22 o successivo; Git per `update`; Python 3.11 o successivo per i controlli. Per sviluppare il kit serve anche PyYAML. Le dipendenze delle singole skill (per esempio PyMuPDF e una distribuzione TeX) si installano solo quando servono.
 
 Un'interruzione forzata può lasciare `.agents.install.lock`: prima di rimuoverlo, verifica che l'installer non sia ancora in esecuzione. I backup in `.agents.backups/` si possono cancellare quando l'aggiornamento è verificato.
 
@@ -64,7 +57,7 @@ Un'interruzione forzata può lasciare `.agents.install.lock`: prima di rimuoverl
 | Componente | Quantità | Descrizione |
 | --- | --- | --- |
 | **Agenti** | 12 | Custom agent di Antigravity (frontend, backend, AI/ML, LaTeX, scroll 3D, ecc.) |
-| **Skill** | 34 | Moduli di conoscenza e slash command (`/kit-plan`, `/debug`, `/test`, ...) |
+| **Skill** | 33 | Moduli di conoscenza e slash command (`/kit-plan`, `/debug`, `/test`, ...) |
 | **Regole** | 2 | `GEMINI.md` (sempre attiva) e `caveman-rules.md` |
 
 La mappa completa di agenti, skill e script è in [`.agents/ARCHITECTURE.md`](.agents/ARCHITECTURE.md).
@@ -77,7 +70,7 @@ Gli agenti sono custom agent di Antigravity in `.agents/agents/`. **Non c'è bis
 
 ```text
 Utente: "Aggiungi l'autenticazione JWT"
-AI:     🤖 @backend-specialist + @test-engineer · 📚 api-patterns, test
+AI:     🤖 @backend-specialist · 📚 api-patterns, test
 
 Utente: "Correggi il pulsante della dark mode"
 AI:     🤖 @frontend-specialist · 📚 frontend-design, tailwind-patterns
@@ -117,11 +110,10 @@ I comandi del kit sono già skill e si richiamano con `/nome`.
 | `/kit-plan` | Scrive il piano del lavoro in `docs/PLAN-{slug}.md`, senza codice |
 | `/status` | Controlla lo stato del progetto |
 | `/test` | Genera ed esegue i test |
-| `/ui-ux-pro-max` | Progetta interfacce con 58 stili e 96 palette |
+| `/ui-ux-pro-max` | Cerca stili, palette e font in un database di design |
 | `/caveman` | Attiva la modalità di risposta per risparmiare token |
 | `/scroll-film` | Costruisce siti animati cinematici a scorrimento continuo (scrollytelling) |
 | `/latex` | Appunti LaTeX: prepara un corso, scrive un capitolo da un PDF (con figure ritagliate o disegnate in TikZ e compilazione), aggiunge figure a un capitolo già scritto, revisiona il progetto |
-| `/scroll-experience` | Esperienze scroll immersive unificate: 3D (three-js) + cinematico (scroll-film) + video (scroll-world) + build Scrolltide (scroll-studio) |
 | `/scroll-studio` | Landing page e hero con un momento allo scroll, partendo dal sorgente di una build Scrolltide già pubblicata e controllati con screenshot ai checkpoint |
 | `/classic-ml` | Data mining e machine learning classico con pandas e scikit-learn |
 
@@ -149,12 +141,12 @@ Entrambi accettano `--json` e conservano nel report gli output dei controlli.
 | --- | --- |
 | `passed` | Il controllo indicato è stato eseguito con successo |
 | `failed` | Errore rilevato o impossibilità di eseguire uno script richiesto |
-| `skipped` | Verifica mancante: per esempio test non configurati |
+| `skipped` | Verifica mancante: per esempio test non configurati o Playwright non installato |
 | `not_applicable` | Nessun elemento pertinente: per esempio nessuno schema database |
 
 Codici di uscita delle suite: **0** controlli applicabili superati, **1** errori, **2** verifica incompleta (controlli saltati o nessun controllo eseguito). Gli audit euristici riportano anche avvisi: il loro successo non certifica l'intero progetto. I test e le verifiche ML del progetto restano necessari.
 
-Per contribuire al kit: `npm test`, `npm run validate` e il lint Markdown della CI. La CI esegue i test su Windows e Linux. Questi sono test del software del kit; le valutazioni comparative dei comportamenti degli agenti sono una fase separata.
+Per contribuire al kit leggi [CONTRIBUTING.md](CONTRIBUTING.md). La CI esegue i test su Windows e Linux. Questi sono test del software del kit; le valutazioni comparative dei comportamenti degli agenti sono una fase separata.
 
 ### Compatibilità Antigravity
 
@@ -164,7 +156,7 @@ La distribuzione corrente usa `.agents/` nel progetto. Le verifiche sul formato 
 
 ## 🪨 Caveman Mode
 
-Riduci l'uso dei token di circa il 65% con risposte concise e tecnicamente accurate.
+Risposte più corte ma tecnicamente accurate, per usare meno token.
 
 ### Utilizzo
 
@@ -175,6 +167,10 @@ Riduci l'uso dei token di circa il 65% con risposte concise e tecnicamente accur
   - Full (predefinito): `/caveman full`
   - Ultra: `/caveman ultra`
 
+## Origine e crediti
+
+Questo kit è un fork in italiano di [vudovn/ag-kit](https://github.com/vudovn/ag-kit), da cui vengono la struttura e molte skill generali. Le skill LaTeX, `classic-ml`, l'installer e i test sono di questo fork. Alcune skill sono traduzioni o adattamenti di altri progetti: fonti e licenze sono in [`.agents/THIRD_PARTY_NOTICES.md`](.agents/THIRD_PARTY_NOTICES.md), che si installa insieme al kit.
+
 ## Licenza
 
-MIT ©
+[MIT](LICENSE). Le skill con un proprio `LICENSE.txt` seguono quella licenza.

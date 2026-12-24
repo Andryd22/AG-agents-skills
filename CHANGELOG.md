@@ -1,5 +1,42 @@
 # Changelog
 
+## 6.0.0 (24/12/2026)
+
+Revisione completa del kit.
+
+### Da sapere prima di aggiornare
+
+- Serve Node.js 22 o successivo (la 20 non riceve più aggiornamenti).
+- Tolta la skill `/scroll-experience`: ripeteva l'agente `scroll-experience-architect`, che ora ne contiene la procedura. Per un'esperienza che unisce più tecniche basta descriverla, o nominare l'agente.
+- Tolti `skills/README.md` (ora è `docs/CREARE-SKILL.md` nel repository) e `convert_rules.py`. Il kit ha 12 agenti e 33 skill.
+
+### Script di controllo
+
+- `ux_audit.py`, `accessibility_checker.py`, `api_validator.py` e `schema_validator.py` riscritti: falliscono solo per difetti certi e il resto è un avviso. Prima bocciavano codice corretto, per esempio un `<button onClick>` nativo, un file di costanti con "api" nel nome, un indice composto in Prisma o una scelta di colore.
+- `/status` mostra stack (anche LaTeX e Python/ML), git e attività aperte dei piani, funziona sulla console di Windows e non promette più lo stato degli agenti.
+- `playwright_runner.py` risulta `skipped`, non fallito, se Playwright manca, e non aspetta più che la rete sia ferma. Il test segnaposto di `npm init` non conta come test. `chain-step.sh` mostra l'errore del fornitore video invece di fermarsi in silenzio; `assemble.sh` funziona con ffmpeg recenti.
+- Database di `ui-ux-pro-max`: riparate le righe con colonne spostate o mancanti in quattro CSV; 9 modelli di landing prima non si trovavano.
+
+### Regole e design
+
+- Le preferenze di stile non sono più divieti: viola, blu, bento, vetro e hero diviso vanno bene quando hanno un motivo. Vengono prima la richiesta dell'utente e il brand, poi l'accessibilità. Via il "cancella il codice e ricomincia".
+- Una modifica chiara non richiede più un piano, domande o un secondo agente. Chi scrive una funzione scrive anche i suoi test. Al massimo 3 domande, solo se cambiano il risultato.
+- `ui-ux-pro-max` è il database da consultare per palette, font e stili; principi e scelte stanno in `frontend-design`. Descrizioni delle skill più precise su quando usarle.
+- LaTeX: se un corso già avviato non carica `parskip`, l'agente propone la riga invece di aggiungerla da solo.
+
+### Contenuti
+
+- `three-js`: gli esempi di scroll e camera erano sbagliati (errore all'avvio, movimento non ammorbidito, scena mai ridisegnata). Ora sono provati nel browser.
+- `nextjs-react-expert`: 13 regole nuove da Vercel, 71 in tutto. `scrapling` allineata alla 0.5.4. `rust-pro` passa all'edizione 2024.
+- `tailwind-patterns`: tolti i token `--spacing-sm/md/lg`, che rimpicciolivano `max-w-md` e simili. Aggiornati header di rate limiting, metriche Ragas, output strutturati e MCP, Django 6, GitHub Actions v7 negli esempi.
+- `web-design-guidelines` usa una copia inclusa e verificata delle regole di Vercel: prima le scaricava dalla rete a ogni revisione.
+
+### Installer e repository
+
+- L'aggiornamento toglie anche le cartelle rimaste vuote quando una skill esce dal kit.
+- Licenze e fonti in `.agents/THIRD_PARTY_NOTICES.md`, copyright di VUDOVN ripristinato in `LICENSE`, guida in `CONTRIBUTING.md`. I comandi del README si copiano senza caratteri invisibili.
+- Il validatore controlla anche link, ancore, caratteri invisibili, CSV e sintassi di JavaScript e bash. La CI ha permessi di sola lettura, azioni fissate a un commit e prova Node 22 e 24.
+
 ## 5.13.0 (13/12/2026)
 
 - Nuova skill `scrapling`, tradotta e adattata dalla skill ufficiale di Scrapling (`D4Vinci/Scrapling`, versione 0.5.3, licenza BSD-3 in `LICENSE.txt` della skill). Guida lo scraping e il crawling di siti in Python: CLI `scrapling extract` con `--ai-targeted` contro la prompt injection, fetcher HTTP e browser stealth, sessioni su browser remoti, Shadow DOM, spider con pausa e ripresa, parsing adattivo e regole su robots.txt, ritardi e dati personali. La usano `backend-specialist` e `ai-ml-engineer`; nel routing c'è la nuova voce "Scraping".

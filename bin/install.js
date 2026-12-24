@@ -138,6 +138,13 @@ function writeFile(root, relative, content) {
   }
 }
 
+// Dopo aver tolto un file, toglie le cartelle rimaste vuote dentro .agents/ (rmdir rifiuta quelle con qualcosa dentro).
+function removeEmptyParents(project, name) {
+  for (let folder = path.posix.dirname(name); folder.includes('/'); folder = path.posix.dirname(folder)) {
+    try { fs.rmdirSync(safePath(project, folder)); } catch { return; }
+  }
+}
+
 function applyChanges(project, changes, keepBackup) {
   const names = Object.keys(changes);
   if (!names.length) return null;
@@ -168,6 +175,7 @@ function applyChanges(project, changes, keepBackup) {
     }
     throw new Error(`${error.message}\n${failures.length ? `Ripristino incompleto: ${failures.join('; ')}` : 'File originali ripristinati.'}${backup ? `\nBackup: ${backup}` : ''}`);
   }
+  for (const name of names) if (changes[name] === null) removeEmptyParents(project, name);
   return backup;
 }
 

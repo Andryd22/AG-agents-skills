@@ -5,6 +5,14 @@ on:
     branches: [ main ]
   pull_request:
     branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   validate:
@@ -12,26 +20,30 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
+        node: ['22', '24']
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
     env:
       PYTHONUTF8: '1'
 
     steps:
       - name: Checkout del repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Configura Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: '24'
+          node-version: ${{ matrix.node }}
 
       - name: Configura Python
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.11'
 
-      - name: Installa le dipendenze del validatore
-        run: pip install pyyaml
+      - name: Installa le dipendenze dei controlli
+        run: pip install pyyaml pymupdf ruff
 
       - name: Controlla l'aiuto della CLI
         run: node bin/install.js help
@@ -39,9 +51,12 @@ jobs:
       - name: Test di regressione (installer e controlli)
         run: python -m unittest discover -s tests -v
 
-      - name: Controlla il kit (frontmatter, riferimenti, conteggi, script, installer)
+      - name: Controlla il kit (frontmatter, riferimenti, link, conteggi, script, installer)
         run: python .github/scripts/validate_kit.py
 
+      - name: Errori certi nel Python (sintassi, nomi non definiti, import inutili)
+        run: ruff check --select E9,F .agents .github tests
+
       - name: Lint del Markdown (regole in .markdownlint.jsonc)
-        if: runner.os == 'Linux'
-        run: npx --yes markdownlint-cli2@0.23.2 "**/*.md"
+        if: runner.os == 'Linux' && matrix.node == '24'
+        run: npx --yes markdownlint-cli2@0.25.0 "**/*.md"

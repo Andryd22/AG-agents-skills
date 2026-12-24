@@ -1,7 +1,6 @@
 """Regressioni dell'installer: tutti i progetti usati sono temporanei."""
 import hashlib
 import json
-import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -100,6 +99,18 @@ class InstallerTests(unittest.TestCase):
         self.install()
         self.assertFalse((self.project / ".agents/scripts/check.py").exists())
         self.assertTrue(personal.exists())
+
+    def test_removed_skill_leaves_no_empty_folder(self):
+        for name in ("gone", "mixed"):
+            self.write(self.source / f".agents/skills/{name}/references/a.md", "a\n")
+        self.install()
+        self.write(self.project / ".agents/skills/mixed/mine.md", "mine\n")
+        for name in ("gone", "mixed"):
+            shutil.rmtree(self.source / f".agents/skills/{name}")
+        self.install()
+        self.assertFalse((self.project / ".agents/skills/gone").exists())
+        self.assertTrue((self.project / ".agents/skills/mixed/mine.md").exists())
+        self.assertFalse((self.project / ".agents/skills/mixed/references").exists())
 
     def test_legacy_manifest_does_not_claim_personal_files(self):
         personal = self.project / ".agents/scripts/personal.py"
